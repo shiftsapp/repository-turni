@@ -581,6 +581,17 @@ async def create_shift(shift: ShiftCreate):
         if existing:
             skipped += 1
             continue
+        # Check absence conflict
+        absence = await db.absences.find_one(
+            {"employee_id": shift.employee_id, "data_inizio": {"$lte": d}, "data_fine": {"$gte": d}},
+            {"_id": 0}
+        )
+        if absence:
+            tipo_label = {"ferie": "Ferie", "permesso": "Permesso", "malattia": "Malattia"}.get(absence.get("tipo"), absence.get("tipo", ""))
+            raise HTTPException(
+                status_code=400,
+                detail=f"Il dipendente risulta assente ({tipo_label}) per il giorno {d}. Impossibile assegnare il turno."
+            )
         doc = {
             "id": str(uuid.uuid4()),
             "employee_id": shift.employee_id,
@@ -659,6 +670,17 @@ async def update_shift(shift_id: str, shift: ShiftUpdate):
         if conflict:
             skipped += 1
             continue
+        # Check absence conflict
+        absence = await db.absences.find_one(
+            {"employee_id": emp_id, "data_inizio": {"$lte": d}, "data_fine": {"$gte": d}},
+            {"_id": 0}
+        )
+        if absence:
+            tipo_label = {"ferie": "Ferie", "permesso": "Permesso", "malattia": "Malattia"}.get(absence.get("tipo"), absence.get("tipo", ""))
+            raise HTTPException(
+                status_code=400,
+                detail=f"Il dipendente risulta assente ({tipo_label}) per il giorno {d}. Impossibile assegnare il turno."
+            )
         doc = {
             "id": str(uuid.uuid4()),
             "employee_id": emp_id,
