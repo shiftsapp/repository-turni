@@ -24,8 +24,18 @@ export default function EmployeesPage() {
   const [formData, setFormData] = useState({ nome: '', cognome: '', codice_fiscale: '', ore_contrattuali: '', servizio: '', attivo: true, note: '' });
   const [saving, setSaving] = useState(false);
   const [servicesList, setServicesList] = useState([]);
+  const [cdcList, setCdcList] = useState([]);
 
-  useEffect(() => { fetchEmployees(); fetchServices(); }, []);
+  useEffect(() => { fetchEmployees(); fetchServices(); fetchCdc(); }, []);
+
+  const fetchCdc = async () => {
+    try {
+      const res = await api.get('/cdc');
+      setCdcList(res.data);
+    } catch (err) {
+      console.error('Errore caricamento CDC');
+    }
+  };
 
   const fetchServices = async () => {
     try {
@@ -250,11 +260,14 @@ export default function EmployeesPage() {
                   <SelectValue placeholder="Seleziona servizio" />
                 </SelectTrigger>
                 <SelectContent>
-                  {servicesList.map(svc => (
-                    <SelectItem key={svc.id} value={svc.servizio} data-testid={`servizio-option-${svc.id}`}>
-                      {svc.servizio} — {svc.tipo_servizio}
-                    </SelectItem>
-                  ))}
+                  {servicesList.map(svc => {
+                    const cdcDesc = cdcList.find(c => c.codice === svc.cdc)?.descrizione;
+                    return (
+                      <SelectItem key={svc.id} value={svc.servizio} data-testid={`servizio-option-${svc.id}`}>
+                        {svc.servizio}{cdcDesc ? ` (${cdcDesc})` : ''}
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
             </div>
