@@ -1,52 +1,66 @@
-# TurniGuard - PRD (Product Requirements Document)
+# TurniGuard - Gestione Turnistica del Personale
 
-## Problem Statement
-App per la gestione della turnistica delle risorse con anagrafica dipendenti, gestione festività italiane e assegnazione turni.
+## Problema
+Applicazione per la gestione della turnistica del personale sanitario.
 
-## Architecture
-- **Frontend**: React 19 + Tailwind CSS + Shadcn/UI
-- **Backend**: FastAPI (Python)
-- **Database**: MongoDB
-- **Auth**: JWT (email/password)
+## Architettura
+- **Frontend**: React + TailwindCSS + Shadcn/UI
+- **Backend**: FastAPI + MongoDB (motor asincrono)
+- **Mappe**: react-leaflet + OpenStreetMap
+- **Autenticazione**: Nessuna (accesso diretto amministratore)
 
-## User Personas
-- HR Manager / Responsabile turni che gestisce il personale e i turni
+## Requisiti Core
+1. Anagrafica Dipendenti (nome, cognome, CF, ore contrattuali, servizio, stato attivo)
+2. Anagrafica Servizi (CDC, tipo servizio, servizio, indirizzo, mappa)
+3. Anagrafica CDC (codice, descrizione)
+4. Anagrafica Tipi di Turno (nome, ora inizio/fine, tipo servizio SSN/LP, durata auto-calcolata -30min pausa)
+5. Gestione Turni - Calendario con filtri per servizio, creazione/modifica/eliminazione, range date, controllo conflitti
+6. Gestione Assenze - Calendario simile ai turni (ferie, permesso, malattia)
+7. Calendario Festivita
+8. Tema UI chiaro/scuro
+9. Sidebar navigazione con anagrafiche raggruppate
 
-## Core Requirements
-- Anagrafica dipendenti (nome, cognome, CF, stato attivo/inattivo, note)
-- Gestione festività (italiane pre-caricate + personalizzate)
-- Assegnazione turni: Mattina (07-15), Centrale (10-17), Pomeriggio (14-22), pausa 30 min
-- Calendario con visualizzazione turni e festività
-- Autenticazione JWT
+## Completato
+- [x] MVP completo con tutte le anagrafiche CRUD
+- [x] Calendario turni con filtri servizio, range date, controllo conflitti
+- [x] Calendario assenze
+- [x] Calendario festivita
+- [x] Sidebar con menu anagrafiche espandibile
+- [x] Tema chiaro/scuro
+- [x] Mappa servizi con react-leaflet
+- [x] Dropdown dinamici collegati tra anagrafiche
+- [x] Visualizzazione turni: cognome completo, orari, colore dinamico, ordinamento ora
+- [x] Modifica turni futuri dal calendario
+- [x] Focus settimana corrente nella maschera turni (auto-scroll + evidenziazione visiva)
 
-## What's Been Implemented (Feb 2026)
-- [x] JWT Auth (login/register)
-- [x] Dashboard con metriche (dipendenti attivi, turni oggi, festività)
-- [x] Anagrafica CRUD completa con toggle attivo/inattivo e note
-- [x] Gestione festività CRUD + seed festività italiane
-- [x] Assegnazione turni con calendario mensile
-- [x] Pagina calendario con visualizzazione turni e festività
-- [x] Validazione: dipendente inattivo non può essere assegnato a turni
-- [x] Dark theme completo
-- [x] Test: 100% backend + frontend
+## Backlog
+- **P1**: Esportazione turni (CSV/PDF)
+- **P1**: Calcolo festivita mobili (Pasqua/Pasquetta)
+- **P2**: Statistiche ore mensili per dipendente
+- **P2**: Report assenze per dipendente
+- **Refactoring**: Componente CalendarGrid condiviso Turni/Assenze
 
-## Prioritized Backlog
-### P0 (Critical)
-- (none - MVP complete)
+## Schema DB
+- `employees`: {nome, cognome, cf, attivo, ore_contrattuali, servizio_id}
+- `services`: {cdc_id, tipo_servizio, servizio, indirizzo, lat, lon}
+- `cdcs`: {codice, descrizione}
+- `shift_types`: {nome, ora_inizio, ora_fine, tipo_servizio, durata}
+- `shifts`: {employee_id, data, tipo, shift_type_id}
+- `absences`: {employee_id, tipo, data_inizio, data_fine}
+- `holidays`: {data, nome, ricorrente}
 
-### P1 (Important)
-- Export turni in PDF/Excel
-- Gestione turni ricorrenti (es: ogni lunedì)
-- Calcolo ore lavorate per dipendente
-
-### P2 (Nice to have)
-- Notifiche email per turni assegnati
-- Vista settimanale dei turni
-- Report mensile automatico
-- Stampa calendario turni
-- Multi-sede support
-
-## Next Tasks
-- Aggiungere Pasqua e Pasquetta (date variabili) alle festività
-- Export dati turni
-- Statistiche mensili per dipendente
+## File Principali
+- `/app/backend/server.py`
+- `/app/frontend/src/App.js`
+- `/app/frontend/src/components/Sidebar.js`
+- `/app/frontend/src/components/ThemeProvider.js`
+- `/app/frontend/src/pages/ShiftsPage.js`
+- `/app/frontend/src/pages/AbsencesPage.js`
+- `/app/frontend/src/pages/EmployeesPage.js`
+- `/app/frontend/src/pages/ServicesPage.js`
+- `/app/frontend/src/pages/CdcPage.js`
+- `/app/frontend/src/pages/ShiftTypesPage.js`
+- `/app/frontend/src/pages/ThemePage.js`
+- `/app/frontend/src/pages/DashboardPage.js`
+- `/app/frontend/src/pages/CalendarPage.js`
+- `/app/frontend/src/pages/HolidaysPage.js`

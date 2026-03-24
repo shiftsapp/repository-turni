@@ -11,6 +11,13 @@ import ShiftsPage from "@/pages/ShiftsPage";
 import AbsencesPage from "@/pages/AbsencesPage";
 import ShiftTypesPage from "@/pages/ShiftTypesPage";
 import CalendarPage from "@/pages/CalendarPage";
+import ThemePage from "@/pages/ThemePage";
+import { ThemeProvider, useTheme } from "@/components/ThemeProvider";
+
+const ThemedToaster = () => {
+  const { theme } = useTheme();
+  return <Toaster position="top-right" richColors theme={theme} />;
+};
 
 const AppLayout = ({ children }) => {
   return (
@@ -25,8 +32,9 @@ const AppLayout = ({ children }) => {
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <ThemeProvider>
+      <BrowserRouter>
+        <Routes>
         <Route path="/" element={<AppLayout><DashboardPage /></AppLayout>} />
         <Route path="/anagrafiche/cdc" element={<AppLayout><CdcPage /></AppLayout>} />
         <Route path="/anagrafiche/servizi" element={<AppLayout><ServicesPage /></AppLayout>} />
@@ -36,12 +44,14 @@ function App() {
         <Route path="/absences" element={<AppLayout><AbsencesPage /></AppLayout>} />
         <Route path="/holidays" element={<AppLayout><HolidaysPage /></AppLayout>} />
         <Route path="/calendar" element={<AppLayout><CalendarPage /></AppLayout>} />
+        <Route path="/theme" element={<AppLayout><ThemePage /></AppLayout>} />
         {/* Redirect vecchi path */}
         <Route path="/employees" element={<Navigate to="/anagrafiche/dipendenti" replace />} />
         <Route path="/services" element={<Navigate to="/anagrafiche/servizi" replace />} />
       </Routes>
-      <Toaster position="top-right" richColors theme="dark" />
+      <ThemedToaster />
     </BrowserRouter>
+    </ThemeProvider>
   );
 }
 

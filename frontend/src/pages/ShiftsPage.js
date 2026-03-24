@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import api from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -42,6 +42,7 @@ export default function ShiftsPage() {
   const [shiftTypes, setShiftTypes] = useState([]);
   const [saving, setSaving] = useState(false);
   const [editingShift, setEditingShift] = useState(null);
+  const todayRef = useRef(null);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -84,9 +85,24 @@ export default function ShiftsPage() {
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
+  useEffect(() => {
+    if (!loading && todayRef.current) {
+      setTimeout(() => {
+        todayRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 200);
+    }
+  }, [loading]);
+
   const prevMonth = () => setCurrentDate(new Date(year, month - 1, 1));
   const nextMonth = () => setCurrentDate(new Date(year, month + 1, 1));
   const goToday = () => setCurrentDate(new Date());
+
+  const getTodayWeekRow = (daysArray) => {
+    const now = new Date();
+    if (month !== now.getMonth() || year !== now.getFullYear()) return -1;
+    const todayIdx = daysArray.findIndex(d => d === now.getDate());
+    return todayIdx >= 0 ? Math.floor(todayIdx / 7) : -1;
+  };
 
   const getDaysInMonth = () => {
     const firstDay = new Date(year, month, 1);
@@ -208,6 +224,7 @@ export default function ShiftsPage() {
       })
     : shifts;
   const days = getDaysInMonth();
+  const todayWeekRow = getTodayWeekRow(days);
 
   if (loading) {
     return (
@@ -295,13 +312,17 @@ export default function ShiftsPage() {
               const holidayName = getHolidayName(day);
               const today = isToday(day);
               const isSunday = idx % 7 === 6;
+              const isCurrentWeek = Math.floor(idx / 7) === todayWeekRow;
+              const isPastWeek = todayWeekRow >= 0 && Math.floor(idx / 7) < todayWeekRow;
 
               return (
                 <div
                   key={idx}
-                  className={`min-h-[100px] rounded-md border p-1.5 ${
-                    day ? 'bg-card border-border hover:border-primary/40 cursor-pointer transition-colors' : 'border-transparent'
-                  } ${holiday ? 'calendar-holiday border-red-500/20' : ''} ${today ? 'ring-1 ring-primary/50' : ''}`}
+                  ref={today ? todayRef : undefined}
+                  className={`min-h-[100px] rounded-md border p-1.5 transition-colors ${
+                    day ? 'border-border hover:border-primary/40 cursor-pointer' : 'border-transparent'
+                  } ${day && !isCurrentWeek && !today ? (isPastWeek ? 'bg-card/50 opacity-50' : 'bg-card') : ''} ${holiday ? 'calendar-holiday border-red-500/20' : ''} ${today ? 'ring-2 ring-primary bg-primary/10' : ''} ${isCurrentWeek && day && !today ? 'bg-primary/[0.06] border-primary/30' : ''}`}
+                  style={isCurrentWeek && day && idx % 7 === 0 ? { borderLeft: '3px solid hsl(var(--primary))' } : undefined}
                   onClick={() => day && openShiftDialog(day)}
                   data-testid={day ? `calendar-day-${day}` : undefined}
                 >

@@ -66,14 +66,17 @@
 
 /* Date input - calendar icon styling */
 input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(0.7);
   cursor: pointer;
   opacity: 0.7;
   transition: opacity 0.2s;
 }
-input[type="date"]::-webkit-calendar-picker-indicator:hover {
-  opacity: 1;
+.light input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: none;
 }
-input[type="date"] {
-  position: relative;
+:root input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.7);
+}
+.light input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: none;
+  opacity: 0.5;
 }
