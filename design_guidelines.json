@@ -1,0 +1,169 @@
+{
+  "project_name": "TurniGuard (Shift Commander)",
+  "design_philosophy": {
+    "identity": "The Tactical Shift Commander",
+    "core_principles": [
+      "Clarity is Speed: Information must be readable at a glance.",
+      "Dark Mode Native: Designed for low-light environments, reducing eye strain for night shifts.",
+      "Tactical Precision: Sharp edges, high contrast, and data density.",
+      "Status is Key: Immediate visual feedback on active/inactive states and shift types."
+    ],
+    "mood": "Professional, Efficient, Modern, Tech-Forward (but not Sci-Fi)",
+    "emotional_tone": "Control, Reliability, Calm Authority"
+  },
+  "typography": {
+    "font_family": {
+      "headings": "Outfit, sans-serif",
+      "body": "Inter, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scale": {
+      "h1": "text-4xl font-bold tracking-tight",
+      "h2": "text-3xl font-semibold tracking-tight",
+      "h3": "text-2xl font-semibold tracking-tight",
+      "body": "text-base font-normal leading-relaxed",
+      "caption": "text-xs font-medium text-muted-foreground uppercase tracking-wider"
+    },
+    "imports": [
+      "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    ]
+  },
+  "colors": {
+    "theme": "dark",
+    "palette": {
+      "background": "#09090b",
+      "surface": "#18181b",
+      "surface_highlight": "#27272a",
+      "border": "#27272a",
+      "text_primary": "#f4f4f5",
+      "text_secondary": "#a1a1aa",
+      "accent_primary": "#3b82f6",
+      "shifts": {
+        "mattina": "#fbbf24",
+        "centrale": "#3b82f6",
+        "pomeriggio": "#f472b6"
+      },
+      "status": {
+        "active": "#10b981",
+        "inactive": "#64748b",
+        "holiday": "#ef4444",
+        "warning": "#f59e0b"
+      }
+    },
+    "gradients": {
+      "login_bg": "radial-gradient(circle at center, #1e1e2e 0%, #09090b 100%)",
+      "card_hover": "linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%)"
+    }
+  },
+  "layout": {
+    "grid_system": {
+      "dashboard": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6",
+      "calendar": "grid grid-cols-7 gap-1 border border-border bg-border",
+      "form": "grid grid-cols-1 md:grid-cols-2 gap-6"
+    },
+    "spacing": {
+      "page_padding": "p-8 md:p-12",
+      "card_padding": "p-6",
+      "section_gap": "gap-8"
+    },
+    "containers": {
+      "card": "bg-card border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200",
+      "glass_panel": "bg-black/40 backdrop-blur-md border border-white/10 rounded-xl"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 rounded-md font-medium transition-colors",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 px-4 py-2 rounded-md font-medium transition-colors",
+      "outline": "border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 rounded-md font-medium transition-colors",
+      "ghost": "hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 rounded-md font-medium transition-colors",
+      "destructive": "bg-destructive text-destructive-foreground hover:bg-destructive/90 h-10 px-4 py-2 rounded-md font-medium transition-colors"
+    },
+    "inputs": {
+      "default": "flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    },
+    "cards": {
+      "shift_card": "relative overflow-hidden rounded-md border border-border bg-card p-3 shadow-sm hover:bg-accent/50 transition-colors group",
+      "metric_card": "p-6 rounded-xl bg-card border border-border shadow-sm flex flex-col gap-2"
+    },
+    "badges": {
+      "base": "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+      "active": "border-transparent bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25",
+      "inactive": "border-transparent bg-slate-500/15 text-slate-400 hover:bg-slate-500/25",
+      "shift_mattina": "border-transparent bg-amber-500/15 text-amber-500",
+      "shift_centrale": "border-transparent bg-blue-500/15 text-blue-500",
+      "shift_pomeriggio": "border-transparent bg-pink-500/15 text-pink-500"
+    }
+  },
+  "visual_enhancers": {
+    "shadows": {
+      "glow": "0 0 20px -5px var(--glow-color)",
+      "subtle": "0 1px 2px 0 rgb(0 0 0 / 0.05)"
+    },
+    "borders": {
+      "tactical": "1px solid rgba(255,255,255,0.1)"
+    },
+    "animations": {
+      "hover_lift": "transform transition-transform duration-200 hover:-translate-y-1",
+      "pulse_slow": "animate-pulse duration-[3s]"
+    }
+  },
+  "accessibility": {
+    "contrast_check": "Ensure text meets WCAG AA standards (4.5:1 for normal text).",
+    "focus_states": "Visible focus rings on all interactive elements.",
+    "semantic_html": "Use correct semantic tags (nav, main, section, article)."
+  },
+  "media": {
+    "icons": "Lucide React (already installed)",
+    "images": {
+      "login_background": "https://images.unsplash.com/photo-1764258560300-2346b28b4e7c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NjZ8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGRhcmslMjBjeWJlciUyMHRlY2hub2xvZ3klMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc3NDM3MjA1NHww&ixlib=rb-4.1.0&q=85",
+      "avatars": [
+        "https://images.unsplash.com/photo-1762522926157-bcc04bf0b10a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2ODh8MHwxfHNlYXJjaHw0fHxwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdCUyMGhlYWRzaG90fGVufDB8fHx8MTc3NDM3MjA1M3ww&ixlib=rb-4.1.0&q=85",
+        "https://images.pexels.com/photos/30004324/pexels-photo-30004324.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "https://images.unsplash.com/photo-1672685667592-0392f458f46f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2ODh8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdCUyMGhlYWRzaG90fGVufDB8fHx8MTc3NDM3MjA1M3ww&ixlib=rb-4.1.0&q=85"
+      ]
+    }
+  },
+  "specific_functional_requirements": {
+    "shifts": [
+      {"name": "Mattina", "time": "07:00 - 15:00", "color": "amber", "break": "30m"},
+      {"name": "Centrale", "time": "10:00 - 17:00", "color": "blue", "break": "30m"},
+      {"name": "Pomeriggio", "time": "14:00 - 22:00", "color": "pink", "break": "30m"}
+    ],
+    "holidays": [
+      {"name": "Capodanno", "date": "01-01"},
+      {"name": "Epifania", "date": "01-06"},
+      {"name": "Festa della Liberazione", "date": "04-25"},
+      {"name": "Festa del Lavoro", "date": "05-01"},
+      {"name": "Festa della Repubblica", "date": "06-02"},
+      {"name": "Ferragosto", "date": "08-15"},
+      {"name": "Ognissanti", "date": "11-01"},
+      {"name": "Immacolata Concezione", "date": "12-08"},
+      {"name": "Natale", "date": "12-25"},
+      {"name": "Santo Stefano", "date": "12-26"}
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Implement the Dashboard Overview with a 'Bento' grid layout.",
+    "Use the specific color codes for Shift Types to ensure quick visual recognition.",
+    "The Employee Registry must allow toggle between Active/Inactive with a smooth transition.",
+    "The Calendar View must clearly show holidays (in Red) and prevent/warn about shift assignment on those days unless overridden.",
+    "Use Shadcn components for all interactive elements (Select, Dialog, Popover, Calendar).",
+    "Ensure the 'Notes' field in Employee Registry is easily accessible (e.g., via a tooltip or expandable row).",
+    "Use 'sonner' for all toast notifications (success/error).",
+    "Authentication: Use a clean, centered card on the Login Background image."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur) for floating elements like navbars or modals.",
+    "You MUST NOT apply universal transition. Eg: transition: all. This results in breaking transforms.",
+    "Every interaction needs micro-animations - hover states, transitions, parallax effects, and entrance animations.",
+    "Use 2-3x more spacing than feels comfortable. Cramped designs look cheap.",
+    "Prioritize using pre-existing components from src/components/ui when applicable.",
+    "Components MUST use named exports (export const ComponentName = ...).",
+    "Pages MUST use default exports (export default function PageName() {...}).",
+    "Use 'sonner' for toasts.",
+    "Add 'data-testid' to all interactive elements."
+  ]
+}
