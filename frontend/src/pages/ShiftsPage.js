@@ -29,6 +29,8 @@ export default function ShiftsPage() {
   const [shifts, setShifts] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [holidays, setHolidays] = useState([]);
+  const [services, setServices] = useState([]);
+  const [selectedService, setSelectedService] = useState(null);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
@@ -42,14 +44,19 @@ export default function ShiftsPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [shiftsRes, empRes, holRes] = await Promise.all([
+      const [shiftsRes, empRes, holRes, svcRes] = await Promise.all([
         api.get(`/shifts/month?year=${year}&month=${month + 1}`),
         api.get('/employees'),
-        api.get('/holidays')
+        api.get('/holidays'),
+        api.get('/services')
       ]);
       setShifts(shiftsRes.data);
       setEmployees(empRes.data);
       setHolidays(holRes.data);
+      setServices(svcRes.data);
+      if (svcRes.data.length > 0 && !selectedService) {
+        setSelectedService(svcRes.data[0].servizio);
+      }
     } catch (err) {
       toast.error('Errore nel caricamento dati');
     } finally {
@@ -95,7 +102,7 @@ export default function ShiftsPage() {
   const getShiftsForDay = (day) => {
     if (!day) return [];
     const dateStr = getDateStr(day);
-    return shifts.filter(s => s.data === dateStr);
+    return filteredShifts.filter(s => s.data === dateStr);
   };
 
   const isToday = (day) => {
@@ -143,7 +150,13 @@ export default function ShiftsPage() {
     }
   };
 
-  const activeEmployees = employees.filter(e => e.attivo);
+  const activeEmployees = employees.filter(e => e.attivo && (!selectedService || e.servizio === selectedService));
+  const filteredShifts = selectedService
+    ? shifts.filter(s => {
+        const emp = employees.find(e => e.id === s.employee_id);
+        return emp && emp.servizio === selectedService;
+      })
+    : shifts;
   const days = getDaysInMonth();
 
   if (loading) {
@@ -169,6 +182,26 @@ export default function ShiftsPage() {
           </div>
         </div>
       </div>
+
+      {/* Service Tabs */}
+      {services.length > 0 && (
+        <div className="flex items-center gap-1 mb-4 overflow-x-auto pb-1" data-testid="service-tabs">
+          {services.map(svc => (
+            <button
+              key={svc.id}
+              onClick={() => setSelectedService(svc.servizio)}
+              className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                selectedService === svc.servizio
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground'
+              }`}
+              data-testid={`service-tab-${svc.id}`}
+            >
+              {svc.servizio}
+            </button>
+          ))}
+        </div>
+      )}
 
       <Card data-testid="shifts-calendar-card">
         <CardHeader className="pb-4">
