@@ -272,7 +272,7 @@ export default function AbsencesPage() {
                             className={`${ABSENCE_COLORS[a.tipo]} text-[10px] px-1 py-0.5 rounded flex items-center justify-between group`}
                             data-testid={`absence-badge-${a.id}`}
                           >
-                            <span className="truncate">{a.employee_cognome?.substring(0, 4)}</span>
+                            <span className="truncate">{a.employee_cognome}</span>
                             <button
                               className="opacity-0 group-hover:opacity-100 transition-opacity"
                               onClick={(e) => { e.stopPropagation(); handleDeleteAbsence(a.id); }}
