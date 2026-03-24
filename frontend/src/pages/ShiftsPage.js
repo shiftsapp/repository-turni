@@ -286,22 +286,28 @@ export default function ShiftsPage() {
                         {holiday && <span className="text-[9px] text-red-400 truncate max-w-[60px]">{holidayName}</span>}
                       </div>
                       <div className="space-y-0.5">
-                        {dayShifts.map(s => (
-                          <div
-                            key={s.id}
-                            className={`${SHIFT_COLORS[s.tipo]} text-[10px] px-1 py-0.5 rounded flex items-center justify-between group`}
-                            data-testid={`shift-badge-${s.id}`}
-                          >
-                            <span className="truncate">{s.employee_cognome?.substring(0, 4)}</span>
-                            <button
-                              className="opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={(e) => { e.stopPropagation(); handleDeleteShift(s.id); }}
-                              data-testid={`delete-shift-${s.id}`}
+                        {dayShifts.map(s => {
+                          const st = shiftTypes.find(t => t.nome === s.tipo);
+                          return (
+                            <div
+                              key={s.id}
+                              className={`${SHIFT_COLORS[s.tipo] || 'bg-primary/15 text-primary border border-primary/25'} text-[10px] px-1 py-0.5 rounded flex items-center justify-between group`}
+                              data-testid={`shift-badge-${s.id}`}
                             >
-                              <Trash2 className="w-2.5 h-2.5" />
-                            </button>
-                          </div>
-                        ))}
+                              <div className="flex flex-col leading-tight min-w-0">
+                                <span className="font-medium truncate">{s.employee_cognome}</span>
+                                {st && <span className="opacity-70">{st.ora_inizio}-{st.ora_fine}</span>}
+                              </div>
+                              <button
+                                className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-0.5"
+                                onClick={(e) => { e.stopPropagation(); handleDeleteShift(s.id); }}
+                                data-testid={`delete-shift-${s.id}`}
+                              >
+                                <Trash2 className="w-2.5 h-2.5" />
+                              </button>
+                            </div>
+                          );
+                        })}
                       </div>
                     </>
                   )}
