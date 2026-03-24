@@ -608,6 +608,39 @@ async def delete_shift(shift_id: str):
         raise HTTPException(status_code=404, detail="Turno non trovato")
     return {"message": "Turno eliminato"}
 
+class ShiftUpdate(BaseModel):
+    employee_id: Optional[str] = None
+    tipo: Optional[str] = None
+    data: Optional[str] = None
+
+@api_router.put("/shifts/{shift_id}")
+async def update_shift(shift_id: str, shift: ShiftUpdate):
+    existing = await db.shifts.find_one({"id": shift_id}, {"_id": 0})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Turno non trovato")
+    
+    update_data = {}
+    if shift.employee_id and shift.employee_id != existing["employee_id"]:
+        emp = await db.employees.find_one({"id": shift.employee_id}, {"_id": 0})
+        if not emp:
+            raise HTTPException(status_code=404, detail="Dipendente non trovato")
+        if not emp["attivo"]:
+            raise HTTPException(status_code=400, detail="Il dipendente non è attivo")
+        update_data["employee_id"] = shift.employee_id
+        update_data["employee_nome"] = emp["nome"]
+        update_data["employee_cognome"] = emp["cognome"]
+    if shift.tipo:
+        update_data["tipo"] = shift.tipo
+    if shift.data:
+        update_data["data"] = shift.data
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="Nessun dato da aggiornare")
+    
+    await db.shifts.update_one({"id": shift_id}, {"$set": update_data})
+    updated = await db.shifts.find_one({"id": shift_id}, {"_id": 0})
+    return updated
+
 # ============ DASHBOARD STATS ============
 
 @api_router.get("/dashboard/stats")

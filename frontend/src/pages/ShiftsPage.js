@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { ChevronLeft, ChevronRight, Plus, Trash2, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Trash2, Clock, Pencil } from 'lucide-react';
 
 const DYNAMIC_COLORS = [
   { bg: 'rgba(251, 191, 36, 0.15)', text: '#fbbf24', border: 'rgba(251, 191, 36, 0.25)' },
@@ -41,6 +41,7 @@ export default function ShiftsPage() {
   const [shiftDataFine, setShiftDataFine] = useState('');
   const [shiftTypes, setShiftTypes] = useState([]);
   const [saving, setSaving] = useState(false);
+  const [editingShift, setEditingShift] = useState(null);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -135,6 +136,19 @@ export default function ShiftsPage() {
     setSelectedShiftType('');
     setShiftDataInizio(dateStr);
     setShiftDataFine(dateStr);
+    setEditingShift(null);
+    setDialogOpen(true);
+  };
+
+  const openEditShiftDialog = (shift) => {
+    const today = new Date().toISOString().split('T')[0];
+    if (shift.data < today) return;
+    setEditingShift(shift);
+    setSelectedEmployee(shift.employee_id);
+    setSelectedShiftType(shift.tipo);
+    setShiftDataInizio(shift.data);
+    setShiftDataFine(shift.data);
+    setSelectedDate(shift.data);
     setDialogOpen(true);
   };
 
@@ -145,18 +159,27 @@ export default function ShiftsPage() {
     }
     setSaving(true);
     try {
-      const payload = {
-        employee_id: selectedEmployee,
-        tipo: selectedShiftType
-      };
-      if (shiftDataInizio && shiftDataFine && shiftDataInizio !== shiftDataFine) {
-        payload.data_inizio = shiftDataInizio;
-        payload.data_fine = shiftDataFine;
+      if (editingShift) {
+        await api.put(`/shifts/${editingShift.id}`, {
+          employee_id: selectedEmployee,
+          tipo: selectedShiftType,
+          data: shiftDataInizio
+        });
+        toast.success('Turno aggiornato');
       } else {
-        payload.data = shiftDataInizio || selectedDate;
+        const payload = {
+          employee_id: selectedEmployee,
+          tipo: selectedShiftType
+        };
+        if (shiftDataInizio && shiftDataFine && shiftDataInizio !== shiftDataFine) {
+          payload.data_inizio = shiftDataInizio;
+          payload.data_fine = shiftDataFine;
+        } else {
+          payload.data = shiftDataInizio || selectedDate;
+        }
+        await api.post('/shifts', payload);
+        toast.success('Turno assegnato');
       }
-      await api.post('/shifts', payload);
-      toast.success('Turno assegnato');
       setDialogOpen(false);
       refreshShifts();
     } catch (err) {
@@ -296,24 +319,34 @@ export default function ShiftsPage() {
                           const stIdx = shiftTypes.findIndex(t => t.nome === s.tipo);
                           const st = stIdx >= 0 ? shiftTypes[stIdx] : null;
                           const color = DYNAMIC_COLORS[stIdx >= 0 ? stIdx % DYNAMIC_COLORS.length : 0];
+                          const todayStr = new Date().toISOString().split('T')[0];
+                          const isFuture = s.data >= todayStr;
                           return (
                             <div
                               key={s.id}
                               style={{ backgroundColor: color.bg, color: color.text, border: `1px solid ${color.border}` }}
-                              className="text-[10px] px-1 py-0.5 rounded flex items-center justify-between group"
+                              className={`text-[10px] px-1 py-0.5 rounded flex items-center justify-between group ${isFuture ? 'cursor-pointer hover:brightness-125' : ''}`}
+                              onClick={(e) => { if (isFuture) { e.stopPropagation(); openEditShiftDialog(s); } }}
                               data-testid={`shift-badge-${s.id}`}
                             >
                               <div className="flex flex-col leading-tight min-w-0">
                                 <span className="font-medium truncate">{s.employee_cognome}</span>
                                 {st && <span className="opacity-70">{st.ora_inizio}-{st.ora_fine}</span>}
                               </div>
-                              <button
-                                className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-0.5"
-                                onClick={(e) => { e.stopPropagation(); handleDeleteShift(s.id); }}
-                                data-testid={`delete-shift-${s.id}`}
-                              >
-                                <Trash2 className="w-2.5 h-2.5" />
-                              </button>
+                              <div className="flex items-center gap-0.5 shrink-0 ml-0.5">
+                                {isFuture && (
+                                  <Pencil className="w-2.5 h-2.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                                    onClick={(e) => { e.stopPropagation(); openEditShiftDialog(s); }}
+                                  />
+                                )}
+                                <button
+                                  className="opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={(e) => { e.stopPropagation(); handleDeleteShift(s.id); }}
+                                  data-testid={`delete-shift-${s.id}`}
+                                >
+                                  <Trash2 className="w-2.5 h-2.5" />
+                                </button>
+                              </div>
                             </div>
                           );
                         })}
@@ -333,9 +366,9 @@ export default function ShiftsPage() {
           <DialogHeader>
             <DialogTitle className="font-[Outfit] flex items-center gap-2">
               <Clock className="w-5 h-5" />
-              Assegna Turno
+              {editingShift ? 'Modifica Turno' : 'Assegna Turno'}
             </DialogTitle>
-            <DialogDescription>Seleziona il dipendente, il tipo di turno e il periodo</DialogDescription>
+            <DialogDescription>{editingShift ? 'Modifica il dipendente o il tipo di turno' : 'Seleziona il dipendente, il tipo di turno e il periodo'}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -368,22 +401,32 @@ export default function ShiftsPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            {!editingShift && (
+              <>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Data Inizio</Label>
+                    <Input type="date" value={shiftDataInizio} onChange={(e) => setShiftDataInizio(e.target.value)} data-testid="shift-data-inizio" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Data Fine</Label>
+                    <Input type="date" value={shiftDataFine} onChange={(e) => setShiftDataFine(e.target.value)} data-testid="shift-data-fine" />
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">Se le date non vengono modificate, il turno viene assegnato per il giorno selezionato.</p>
+              </>
+            )}
+            {editingShift && (
               <div className="space-y-2">
-                <Label>Data Inizio</Label>
+                <Label>Data</Label>
                 <Input type="date" value={shiftDataInizio} onChange={(e) => setShiftDataInizio(e.target.value)} data-testid="shift-data-inizio" />
               </div>
-              <div className="space-y-2">
-                <Label>Data Fine</Label>
-                <Input type="date" value={shiftDataFine} onChange={(e) => setShiftDataFine(e.target.value)} data-testid="shift-data-fine" />
-              </div>
-            </div>
-            <p className="text-xs text-muted-foreground">Se le date non vengono modificate, il turno viene assegnato per il giorno selezionato.</p>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)} data-testid="shift-cancel-btn">Annulla</Button>
             <Button onClick={handleCreateShift} disabled={saving} data-testid="shift-submit-btn">
-              {saving ? <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" /> : 'Assegna Turno'}
+              {saving ? <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" /> : editingShift ? 'Aggiorna Turno' : 'Assegna Turno'}
             </Button>
           </DialogFooter>
         </DialogContent>
