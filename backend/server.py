@@ -128,6 +128,22 @@ class CdcResponse(BaseModel):
     codice: str
     descrizione: str
 
+class AbsenceCreate(BaseModel):
+    employee_id: str
+    tipo: str  # ferie, permesso, malattia
+    data_inizio: str  # YYYY-MM-DD
+    data_fine: str  # YYYY-MM-DD
+
+class AbsenceResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    employee_id: str
+    employee_nome: str
+    employee_cognome: str
+    tipo: str
+    data_inizio: str
+    data_fine: str
+
 # ============ EMPLOYEE ROUTES ============
 
 @api_router.get("/employees", response_model=List[EmployeeResponse])
@@ -340,6 +356,74 @@ async def delete_service(service_id: str):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Servizio non trovato")
     return {"message": "Servizio eliminato"}
+
+# ============ ABSENCE ROUTES ============
+
+ABSENCE_TYPES = {
+    "ferie": {"label": "Ferie"},
+    "permesso": {"label": "Permesso"},
+    "malattia": {"label": "Malattia"},
+}
+
+@api_router.get("/absences/types")
+async def get_absence_types():
+    return ABSENCE_TYPES
+
+@api_router.get("/absences", response_model=List[AbsenceResponse])
+async def get_absences(employee_id: Optional[str] = None):
+    query = {}
+    if employee_id:
+        query["employee_id"] = employee_id
+    absences = await db.absences.find(query, {"_id": 0}).sort("data_inizio", 1).to_list(5000)
+    return absences
+
+@api_router.get("/absences/month")
+async def get_absences_by_month(year: int, month: int):
+    start = f"{year}-{month:02d}-01"
+    if month == 12:
+        end = f"{year + 1}-01-01"
+    else:
+        end = f"{year}-{month + 1:02d}-01"
+    absences = await db.absences.find(
+        {"$or": [
+            {"data_inizio": {"$gte": start, "$lt": end}},
+            {"data_fine": {"$gte": start, "$lt": end}},
+            {"data_inizio": {"$lt": start}, "data_fine": {"$gte": start}}
+        ]},
+        {"_id": 0}
+    ).to_list(5000)
+    return absences
+
+@api_router.post("/absences", response_model=AbsenceResponse)
+async def create_absence(absence: AbsenceCreate):
+    if absence.tipo not in ABSENCE_TYPES:
+        raise HTTPException(status_code=400, detail="Tipo assenza non valido")
+    if absence.data_fine < absence.data_inizio:
+        raise HTTPException(status_code=400, detail="La data fine non può essere precedente alla data inizio")
+    
+    emp = await db.employees.find_one({"id": absence.employee_id}, {"_id": 0})
+    if not emp:
+        raise HTTPException(status_code=404, detail="Dipendente non trovato")
+    
+    doc = {
+        "id": str(uuid.uuid4()),
+        "employee_id": absence.employee_id,
+        "employee_nome": emp["nome"],
+        "employee_cognome": emp["cognome"],
+        "tipo": absence.tipo,
+        "data_inizio": absence.data_inizio,
+        "data_fine": absence.data_fine
+    }
+    await db.absences.insert_one(doc)
+    del doc["_id"]
+    return doc
+
+@api_router.delete("/absences/{absence_id}")
+async def delete_absence(absence_id: str):
+    result = await db.absences.delete_one({"id": absence_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Assenza non trovata")
+    return {"message": "Assenza eliminata"}
 
 # ============ SHIFT ROUTES ============
 
