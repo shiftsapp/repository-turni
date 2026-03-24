@@ -10,17 +10,16 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { ChevronLeft, ChevronRight, Plus, Trash2, Clock } from 'lucide-react';
 
-const SHIFT_COLORS = {
-  mattina: 'shift-mattina',
-  centrale: 'shift-centrale',
-  pomeriggio: 'shift-pomeriggio'
-};
-
-const SHIFT_LABELS = {
-  mattina: 'Mattina 07-15',
-  centrale: 'Centrale 10-17',
-  pomeriggio: 'Pomeriggio 14-22'
-};
+const DYNAMIC_COLORS = [
+  { bg: 'rgba(251, 191, 36, 0.15)', text: '#fbbf24', border: 'rgba(251, 191, 36, 0.25)' },
+  { bg: 'rgba(59, 130, 246, 0.15)', text: '#3b82f6', border: 'rgba(59, 130, 246, 0.25)' },
+  { bg: 'rgba(244, 114, 182, 0.15)', text: '#f472b6', border: 'rgba(244, 114, 182, 0.25)' },
+  { bg: 'rgba(16, 185, 129, 0.15)', text: '#10b981', border: 'rgba(16, 185, 129, 0.25)' },
+  { bg: 'rgba(168, 85, 247, 0.15)', text: '#a855f7', border: 'rgba(168, 85, 247, 0.25)' },
+  { bg: 'rgba(6, 182, 212, 0.15)', text: '#06b6d4', border: 'rgba(6, 182, 212, 0.25)' },
+  { bg: 'rgba(249, 115, 22, 0.15)', text: '#f97316', border: 'rgba(249, 115, 22, 0.25)' },
+  { bg: 'rgba(244, 63, 94, 0.15)', text: '#f43f5e', border: 'rgba(244, 63, 94, 0.25)' },
+];
 
 const DAYS_IT = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
 const MONTHS_IT = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
@@ -201,12 +200,15 @@ export default function ShiftsPage() {
           <h1 className="text-4xl font-bold tracking-tight font-[Outfit]" data-testid="shifts-title">Gestione Turni</h1>
           <p className="text-muted-foreground mt-1">Assegna e gestisci i turni del personale</p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-3 mr-4">
-            <Badge className="shift-mattina border-0 text-xs">Mattina 07-15</Badge>
-            <Badge className="shift-centrale border-0 text-xs">Centrale 10-17</Badge>
-            <Badge className="shift-pomeriggio border-0 text-xs">Pomeriggio 14-22</Badge>
-          </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          {shiftTypes.map((st, idx) => {
+            const color = DYNAMIC_COLORS[idx % DYNAMIC_COLORS.length];
+            return (
+              <Badge key={st.id} style={{ backgroundColor: color.bg, color: color.text, border: `1px solid ${color.border}` }} className="text-xs">
+                {st.nome} {st.ora_inizio}-{st.ora_fine}
+              </Badge>
+            );
+          })}
         </div>
       </div>
 
@@ -287,11 +289,14 @@ export default function ShiftsPage() {
                       </div>
                       <div className="space-y-0.5">
                         {dayShifts.map(s => {
-                          const st = shiftTypes.find(t => t.nome === s.tipo);
+                          const stIdx = shiftTypes.findIndex(t => t.nome === s.tipo);
+                          const st = stIdx >= 0 ? shiftTypes[stIdx] : null;
+                          const color = DYNAMIC_COLORS[stIdx >= 0 ? stIdx % DYNAMIC_COLORS.length : 0];
                           return (
                             <div
                               key={s.id}
-                              className={`${SHIFT_COLORS[s.tipo] || 'bg-primary/15 text-primary border border-primary/25'} text-[10px] px-1 py-0.5 rounded flex items-center justify-between group`}
+                              style={{ backgroundColor: color.bg, color: color.text, border: `1px solid ${color.border}` }}
+                              className="text-[10px] px-1 py-0.5 rounded flex items-center justify-between group"
                               data-testid={`shift-badge-${s.id}`}
                             >
                               <div className="flex flex-col leading-tight min-w-0">
