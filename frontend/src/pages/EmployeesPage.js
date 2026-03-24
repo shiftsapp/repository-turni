@@ -20,7 +20,7 @@ export default function EmployeesPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState(null);
   const [deletingEmployee, setDeletingEmployee] = useState(null);
-  const [formData, setFormData] = useState({ nome: '', cognome: '', codice_fiscale: '', attivo: true, note: '' });
+  const [formData, setFormData] = useState({ nome: '', cognome: '', codice_fiscale: '', ore_contrattuali: '', servizio: '', attivo: true, note: '' });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => { fetchEmployees(); }, []);
@@ -38,13 +38,13 @@ export default function EmployeesPage() {
 
   const openCreateDialog = () => {
     setEditingEmployee(null);
-    setFormData({ nome: '', cognome: '', codice_fiscale: '', attivo: true, note: '' });
+    setFormData({ nome: '', cognome: '', codice_fiscale: '', ore_contrattuali: '', servizio: '', attivo: true, note: '' });
     setDialogOpen(true);
   };
 
   const openEditDialog = (emp) => {
     setEditingEmployee(emp);
-    setFormData({ nome: emp.nome, cognome: emp.cognome, codice_fiscale: emp.codice_fiscale, attivo: emp.attivo, note: emp.note || '' });
+    setFormData({ nome: emp.nome, cognome: emp.cognome, codice_fiscale: emp.codice_fiscale, ore_contrattuali: emp.ore_contrattuali || '', servizio: emp.servizio || '', attivo: emp.attivo, note: emp.note || '' });
     setDialogOpen(true);
   };
 
@@ -148,6 +148,8 @@ export default function EmployeesPage() {
                   <TableHead>Nome</TableHead>
                   <TableHead>Cognome</TableHead>
                   <TableHead>Codice Fiscale</TableHead>
+                  <TableHead>Ore</TableHead>
+                  <TableHead>Servizio</TableHead>
                   <TableHead>Stato</TableHead>
                   <TableHead>Note</TableHead>
                   <TableHead className="text-right">Azioni</TableHead>
@@ -159,6 +161,8 @@ export default function EmployeesPage() {
                     <TableCell className="font-medium">{emp.nome}</TableCell>
                     <TableCell>{emp.cognome}</TableCell>
                     <TableCell className="font-mono text-xs">{emp.codice_fiscale}</TableCell>
+                    <TableCell className="text-sm">{emp.ore_contrattuali || '—'}</TableCell>
+                    <TableCell className="text-sm">{emp.servizio || '—'}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Switch
@@ -218,9 +222,19 @@ export default function EmployeesPage() {
                 <Input id="cognome" value={formData.cognome} onChange={(e) => setFormData({ ...formData, cognome: e.target.value })} required data-testid="employee-cognome-input" />
               </div>
             </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="cf">Codice Fiscale</Label>
+                <Input id="cf" value={formData.codice_fiscale} onChange={(e) => setFormData({ ...formData, codice_fiscale: e.target.value })} required className="uppercase font-mono" data-testid="employee-cf-input" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="ore">Ore Contrattuali</Label>
+                <Input id="ore" type="text" inputMode="numeric" pattern="[0-9]*" value={formData.ore_contrattuali} onChange={(e) => { const val = e.target.value; if (val === '' || /^\d+$/.test(val)) setFormData({ ...formData, ore_contrattuali: val }); }} placeholder="Es: 36" data-testid="employee-ore-input" />
+              </div>
+            </div>
             <div className="space-y-2">
-              <Label htmlFor="cf">Codice Fiscale</Label>
-              <Input id="cf" value={formData.codice_fiscale} onChange={(e) => setFormData({ ...formData, codice_fiscale: e.target.value })} required className="uppercase font-mono" data-testid="employee-cf-input" />
+              <Label htmlFor="servizio">Servizio</Label>
+              <Input id="servizio" value={formData.servizio} onChange={(e) => setFormData({ ...formData, servizio: e.target.value })} placeholder="Es: Pronto Soccorso" data-testid="employee-servizio-input" />
             </div>
             <div className="flex items-center gap-3">
               <Switch checked={formData.attivo} onCheckedChange={(checked) => setFormData({ ...formData, attivo: checked })} data-testid="employee-attivo-switch" />

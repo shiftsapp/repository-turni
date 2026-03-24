@@ -31,6 +31,8 @@ class EmployeeCreate(BaseModel):
     nome: str
     cognome: str
     codice_fiscale: str
+    ore_contrattuali: str = ""
+    servizio: str = ""
     attivo: bool = True
     note: str = ""
 
@@ -38,6 +40,8 @@ class EmployeeUpdate(BaseModel):
     nome: Optional[str] = None
     cognome: Optional[str] = None
     codice_fiscale: Optional[str] = None
+    ore_contrattuali: Optional[str] = None
+    servizio: Optional[str] = None
     attivo: Optional[bool] = None
     note: Optional[str] = None
 
@@ -47,6 +51,8 @@ class EmployeeResponse(BaseModel):
     nome: str
     cognome: str
     codice_fiscale: str
+    ore_contrattuali: str = ""
+    servizio: str = ""
     attivo: bool
     note: str
     created_at: str
@@ -100,6 +106,8 @@ async def create_employee(emp: EmployeeCreate):
         "nome": emp.nome,
         "cognome": emp.cognome,
         "codice_fiscale": emp.codice_fiscale.upper(),
+        "ore_contrattuali": emp.ore_contrattuali,
+        "servizio": emp.servizio,
         "attivo": emp.attivo,
         "note": emp.note,
         "created_at": datetime.now(timezone.utc).isoformat()
