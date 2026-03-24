@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { Plus, Pencil, Trash2, Search, Users } from 'lucide-react';
@@ -22,8 +23,18 @@ export default function EmployeesPage() {
   const [deletingEmployee, setDeletingEmployee] = useState(null);
   const [formData, setFormData] = useState({ nome: '', cognome: '', codice_fiscale: '', ore_contrattuali: '', servizio: '', attivo: true, note: '' });
   const [saving, setSaving] = useState(false);
+  const [servicesList, setServicesList] = useState([]);
 
-  useEffect(() => { fetchEmployees(); }, []);
+  useEffect(() => { fetchEmployees(); fetchServices(); }, []);
+
+  const fetchServices = async () => {
+    try {
+      const res = await api.get('/services');
+      setServicesList(res.data);
+    } catch (err) {
+      console.error('Errore caricamento servizi');
+    }
+  };
 
   const fetchEmployees = async () => {
     try {
@@ -234,7 +245,18 @@ export default function EmployeesPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="servizio">Servizio</Label>
-              <Input id="servizio" value={formData.servizio} onChange={(e) => setFormData({ ...formData, servizio: e.target.value })} placeholder="Es: Pronto Soccorso" data-testid="employee-servizio-input" />
+              <Select value={formData.servizio} onValueChange={(val) => setFormData({ ...formData, servizio: val })}>
+                <SelectTrigger data-testid="employee-servizio-select">
+                  <SelectValue placeholder="Seleziona servizio" />
+                </SelectTrigger>
+                <SelectContent>
+                  {servicesList.map(svc => (
+                    <SelectItem key={svc.id} value={svc.servizio} data-testid={`servizio-option-${svc.id}`}>
+                      {svc.servizio} — {svc.tipo_servizio}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex items-center gap-3">
               <Switch checked={formData.attivo} onCheckedChange={(checked) => setFormData({ ...formData, attivo: checked })} data-testid="employee-attivo-switch" />
