@@ -31,7 +31,7 @@ export default function AbsencesPage() {
   const [employees, setEmployees] = useState([]);
   const [services, setServices] = useState([]);
   const [cdcList, setCdcList] = useState([]);
-  const [selectedService, setSelectedService] = useState(null);
+  const [selectedService, setSelectedService] = useState(() => localStorage.getItem('absences_selectedService') || null);
   const [holidays, setHolidays] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -61,7 +61,9 @@ export default function AbsencesPage() {
       setServices(svcRes.data);
       setCdcList(cdcRes.data);
       if (svcRes.data.length > 0 && !selectedService) {
-        setSelectedService(svcRes.data[0].servizio);
+        const saved = localStorage.getItem('absences_selectedService');
+        const match = svcRes.data.find(s => s.servizio === saved);
+        setSelectedService(match ? saved : svcRes.data[0].servizio);
       }
     } catch (err) {
       toast.error('Errore nel caricamento dati');
@@ -198,7 +200,7 @@ export default function AbsencesPage() {
             return (
               <button
                 key={svc.id}
-                onClick={() => setSelectedService(svc.servizio)}
+                onClick={() => { setSelectedService(svc.servizio); localStorage.setItem('absences_selectedService', svc.servizio); }}
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   selectedService === svc.servizio
                     ? 'bg-primary text-primary-foreground'

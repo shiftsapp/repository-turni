@@ -31,7 +31,7 @@ export default function ShiftsPage() {
   const [holidays, setHolidays] = useState([]);
   const [services, setServices] = useState([]);
   const [cdcList, setCdcList] = useState([]);
-  const [selectedService, setSelectedService] = useState(null);
+  const [selectedService, setSelectedService] = useState(() => localStorage.getItem('shifts_selectedService') || null);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState(null);
@@ -65,7 +65,9 @@ export default function ShiftsPage() {
       setShiftTypes(stRes.data);
       setCdcList(cdcRes.data);
       if (svcRes.data.length > 0 && !selectedService) {
-        setSelectedService(svcRes.data[0].servizio);
+        const saved = localStorage.getItem('shifts_selectedService');
+        const match = svcRes.data.find(s => s.servizio === saved);
+        setSelectedService(match ? saved : svcRes.data[0].servizio);
       }
     } catch (err) {
       toast.error('Errore nel caricamento dati');
@@ -261,7 +263,7 @@ export default function ShiftsPage() {
             return (
               <button
                 key={svc.id}
-                onClick={() => setSelectedService(svc.servizio)}
+                onClick={() => { setSelectedService(svc.servizio); localStorage.setItem('shifts_selectedService', svc.servizio); }}
                 className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                   selectedService === svc.servizio
                     ? 'bg-primary text-primary-foreground'
