@@ -36,6 +36,7 @@ export default function ShiftsPage() {
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedEmployee, setSelectedEmployee] = useState('');
   const [selectedShiftType, setSelectedShiftType] = useState('');
+  const [shiftTypes, setShiftTypes] = useState([]);
   const [saving, setSaving] = useState(false);
 
   const year = currentDate.getFullYear();
@@ -44,16 +45,18 @@ export default function ShiftsPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [shiftsRes, empRes, holRes, svcRes] = await Promise.all([
+      const [shiftsRes, empRes, holRes, svcRes, stRes] = await Promise.all([
         api.get(`/shifts/month?year=${year}&month=${month + 1}`),
         api.get('/employees'),
         api.get('/holidays'),
-        api.get('/services')
+        api.get('/services'),
+        api.get('/shift-types')
       ]);
       setShifts(shiftsRes.data);
       setEmployees(empRes.data);
       setHolidays(holRes.data);
       setServices(svcRes.data);
+      setShiftTypes(stRes.data);
       if (svcRes.data.length > 0 && !selectedService) {
         setSelectedService(svcRes.data[0].servizio);
       }
@@ -312,9 +315,11 @@ export default function ShiftsPage() {
                   <SelectValue placeholder="Seleziona tipo turno" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="mattina" data-testid="shift-type-mattina">Mattina (07:00 - 15:00)</SelectItem>
-                  <SelectItem value="centrale" data-testid="shift-type-centrale">Centrale (10:00 - 17:00)</SelectItem>
-                  <SelectItem value="pomeriggio" data-testid="shift-type-pomeriggio">Pomeriggio (14:00 - 22:00)</SelectItem>
+                  {shiftTypes.map(st => (
+                    <SelectItem key={st.id} value={st.nome} data-testid={`shift-type-${st.id}`}>
+                      {st.nome} ({st.ora_inizio} - {st.ora_fine})
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>

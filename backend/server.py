@@ -544,9 +544,6 @@ async def get_shifts_by_month(year: int, month: int):
 
 @api_router.post("/shifts", response_model=ShiftResponse)
 async def create_shift(shift: ShiftCreate):
-    if shift.tipo not in SHIFT_TYPES:
-        raise HTTPException(status_code=400, detail="Tipo turno non valido")
-    
     emp = await db.employees.find_one({"id": shift.employee_id}, {"_id": 0})
     if not emp:
         raise HTTPException(status_code=404, detail="Dipendente non trovato")
