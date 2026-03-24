@@ -25,10 +25,12 @@ export default function CalendarPage() {
   const [holidays, setHolidays] = useState([]);
   const [shifts, setShifts] = useState([]);
   const [monthShifts, setMonthShifts] = useState([]);
+  const [shiftTypes, setShiftTypes] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchHolidays();
+    fetchShiftTypes();
   }, []);
 
   useEffect(() => {
@@ -44,6 +46,15 @@ export default function CalendarPage() {
       setHolidays(res.data);
     } catch (err) {
       console.error('Error fetching holidays');
+    }
+  };
+
+  const fetchShiftTypes = async () => {
+    try {
+      const res = await api.get('/shift-types');
+      setShiftTypes(res.data);
+    } catch (err) {
+      console.error('Error fetching shift types');
     }
   };
 
@@ -213,33 +224,41 @@ export default function CalendarPage() {
             </CardContent>
           </Card>
 
-          {/* Shift Legend */}
+          {/* Shift Legend from Anagrafica Turni */}
           <Card data-testid="shift-legend-card">
             <CardHeader>
               <CardTitle className="text-sm font-[Outfit]">Turni Disponibili</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex items-center gap-3 p-2 rounded-md bg-amber-500/8">
-                <div className="w-2 h-8 rounded-full bg-amber-500" />
-                <div>
-                  <p className="text-sm font-medium text-amber-500">Mattina</p>
-                  <p className="text-xs text-muted-foreground">07:00 - 15:00 (pausa 30 min)</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-2 rounded-md bg-blue-500/8">
-                <div className="w-2 h-8 rounded-full bg-blue-500" />
-                <div>
-                  <p className="text-sm font-medium text-blue-500">Centrale</p>
-                  <p className="text-xs text-muted-foreground">10:00 - 17:00 (pausa 30 min)</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 p-2 rounded-md bg-pink-500/8">
-                <div className="w-2 h-8 rounded-full bg-pink-500" />
-                <div>
-                  <p className="text-sm font-medium text-pink-500">Pomeriggio</p>
-                  <p className="text-xs text-muted-foreground">14:00 - 22:00 (pausa 30 min)</p>
-                </div>
-              </div>
+              {shiftTypes.length > 0 ? shiftTypes.map((st, idx) => {
+                const colors = [
+                  { bg: 'bg-amber-500/10', bar: 'bg-amber-500', text: 'text-amber-500' },
+                  { bg: 'bg-blue-500/10', bar: 'bg-blue-500', text: 'text-blue-500' },
+                  { bg: 'bg-pink-500/10', bar: 'bg-pink-500', text: 'text-pink-500' },
+                  { bg: 'bg-emerald-500/10', bar: 'bg-emerald-500', text: 'text-emerald-500' },
+                  { bg: 'bg-purple-500/10', bar: 'bg-purple-500', text: 'text-purple-500' },
+                  { bg: 'bg-cyan-500/10', bar: 'bg-cyan-500', text: 'text-cyan-500' },
+                  { bg: 'bg-orange-500/10', bar: 'bg-orange-500', text: 'text-orange-500' },
+                  { bg: 'bg-rose-500/10', bar: 'bg-rose-500', text: 'text-rose-500' },
+                ];
+                const c = colors[idx % colors.length];
+                return (
+                  <div key={st.id} className={`flex items-center gap-3 p-2 rounded-md ${c.bg}`} data-testid={`legend-shift-${st.id}`}>
+                    <div className={`w-2 h-8 rounded-full ${c.bar}`} />
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className={`text-sm font-medium ${c.text}`}>{st.nome}</p>
+                        <Badge className={`${st.tipo_servizio === 'SSN' ? 'bg-blue-500/15 text-blue-400' : 'bg-purple-500/15 text-purple-400'} border-0 text-[10px]`}>
+                          {st.tipo_servizio}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{st.ora_inizio} - {st.ora_fine} (pausa 30 min)</p>
+                    </div>
+                  </div>
+                );
+              }) : (
+                <p className="text-muted-foreground text-xs text-center py-4">Nessun turno configurato</p>
+              )}
             </CardContent>
           </Card>
         </div>
