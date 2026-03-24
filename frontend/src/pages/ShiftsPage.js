@@ -163,7 +163,8 @@ export default function ShiftsPage() {
         await api.put(`/shifts/${editingShift.id}`, {
           employee_id: selectedEmployee,
           tipo: selectedShiftType,
-          data: shiftDataInizio
+          data_inizio: shiftDataInizio,
+          data_fine: shiftDataFine
         });
         toast.success('Turno aggiornato');
       } else {
@@ -417,9 +418,15 @@ export default function ShiftsPage() {
               </>
             )}
             {editingShift && (
-              <div className="space-y-2">
-                <Label>Data</Label>
-                <Input type="date" value={shiftDataInizio} onChange={(e) => setShiftDataInizio(e.target.value)} data-testid="shift-data-inizio" />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Data Inizio</Label>
+                  <Input type="date" value={shiftDataInizio} onChange={(e) => setShiftDataInizio(e.target.value)} data-testid="shift-data-inizio" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Data Fine</Label>
+                  <Input type="date" value={shiftDataFine} onChange={(e) => setShiftDataFine(e.target.value)} data-testid="shift-data-fine" />
+                </div>
               </div>
             )}
           </div>

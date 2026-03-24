@@ -611,35 +611,73 @@ async def delete_shift(shift_id: str):
 class ShiftUpdate(BaseModel):
     employee_id: Optional[str] = None
     tipo: Optional[str] = None
-    data: Optional[str] = None
+    data_inizio: Optional[str] = None
+    data_fine: Optional[str] = None
 
 @api_router.put("/shifts/{shift_id}")
 async def update_shift(shift_id: str, shift: ShiftUpdate):
+    from datetime import timedelta
+    
     existing = await db.shifts.find_one({"id": shift_id}, {"_id": 0})
     if not existing:
         raise HTTPException(status_code=404, detail="Turno non trovato")
     
-    update_data = {}
-    if shift.employee_id and shift.employee_id != existing["employee_id"]:
-        emp = await db.employees.find_one({"id": shift.employee_id}, {"_id": 0})
-        if not emp:
-            raise HTTPException(status_code=404, detail="Dipendente non trovato")
-        if not emp["attivo"]:
-            raise HTTPException(status_code=400, detail="Il dipendente non è attivo")
-        update_data["employee_id"] = shift.employee_id
-        update_data["employee_nome"] = emp["nome"]
-        update_data["employee_cognome"] = emp["cognome"]
-    if shift.tipo:
-        update_data["tipo"] = shift.tipo
-    if shift.data:
-        update_data["data"] = shift.data
+    emp_id = shift.employee_id or existing["employee_id"]
+    tipo = shift.tipo or existing["tipo"]
+    data_inizio = shift.data_inizio or existing["data"]
+    data_fine = shift.data_fine or data_inizio
     
-    if not update_data:
-        raise HTTPException(status_code=400, detail="Nessun dato da aggiornare")
+    # Resolve employee
+    emp = await db.employees.find_one({"id": emp_id}, {"_id": 0})
+    if not emp:
+        raise HTTPException(status_code=404, detail="Dipendente non trovato")
+    if not emp["attivo"]:
+        raise HTTPException(status_code=400, detail="Il dipendente non è attivo")
     
-    await db.shifts.update_one({"id": shift_id}, {"$set": update_data})
-    updated = await db.shifts.find_one({"id": shift_id}, {"_id": 0})
-    return updated
+    if data_fine < data_inizio:
+        raise HTTPException(status_code=400, detail="La data fine non può essere precedente alla data inizio")
+    
+    # Delete original shift
+    await db.shifts.delete_one({"id": shift_id})
+    
+    # Generate date range
+    start = datetime.strptime(data_inizio, "%Y-%m-%d")
+    end = datetime.strptime(data_fine, "%Y-%m-%d")
+    dates = []
+    current = start
+    while current <= end:
+        dates.append(current.strftime("%Y-%m-%d"))
+        current += timedelta(days=1)
+    
+    created = []
+    skipped = 0
+    for d in dates:
+        conflict = await db.shifts.find_one(
+            {"employee_id": emp_id, "data": d},
+            {"_id": 0}
+        )
+        if conflict:
+            skipped += 1
+            continue
+        doc = {
+            "id": str(uuid.uuid4()),
+            "employee_id": emp_id,
+            "employee_nome": emp["nome"],
+            "employee_cognome": emp["cognome"],
+            "data": d,
+            "tipo": tipo
+        }
+        await db.shifts.insert_one(doc)
+        del doc["_id"]
+        created.append(doc)
+    
+    if not created and skipped > 0:
+        raise HTTPException(status_code=400, detail=f"Il dipendente ha già turni assegnati per tutte le date selezionate ({skipped} conflitti)")
+    
+    msg = f"Aggiornato: {len(created)} turni"
+    if skipped > 0:
+        msg += f" ({skipped} date saltate per conflitti)"
+    return {"message": msg, "count": len(created)}
 
 # ============ DASHBOARD STATS ============
 
