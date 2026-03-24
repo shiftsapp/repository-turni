@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { Plus, Pencil, Trash2, Building2, MapPin, Search } from 'lucide-react';
 
@@ -47,8 +48,18 @@ export default function ServicesPage() {
   const [saving, setSaving] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
   const [detailService, setDetailService] = useState(null);
+  const [cdcList, setCdcList] = useState([]);
 
-  useEffect(() => { fetchServices(); }, []);
+  useEffect(() => { fetchServices(); fetchCdc(); }, []);
+
+  const fetchCdc = async () => {
+    try {
+      const res = await api.get('/cdc');
+      setCdcList(res.data);
+    } catch (err) {
+      console.error('Errore caricamento CDC');
+    }
+  };
 
   const fetchServices = async () => {
     try {
@@ -277,7 +288,18 @@ export default function ServicesPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="cdc">CDC</Label>
-                <Input id="cdc" value={formData.cdc} onChange={(e) => setFormData({ ...formData, cdc: e.target.value })} placeholder="Es: 1001" required data-testid="service-cdc-input" />
+                <Select value={formData.cdc} onValueChange={(val) => setFormData({ ...formData, cdc: val })}>
+                  <SelectTrigger data-testid="service-cdc-select">
+                    <SelectValue placeholder="Seleziona CDC" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cdcList.map(c => (
+                      <SelectItem key={c.id} value={c.codice} data-testid={`cdc-option-${c.id}`}>
+                        {c.codice} — {c.descrizione}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="tipo_servizio">Tipo Servizio</Label>

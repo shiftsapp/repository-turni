@@ -1,10 +1,11 @@
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { Sidebar } from "@/components/Sidebar";
 import { Toaster } from "sonner";
 import DashboardPage from "@/pages/DashboardPage";
 import EmployeesPage from "@/pages/EmployeesPage";
 import ServicesPage from "@/pages/ServicesPage";
+import CdcPage from "@/pages/CdcPage";
 import HolidaysPage from "@/pages/HolidaysPage";
 import ShiftsPage from "@/pages/ShiftsPage";
 import CalendarPage from "@/pages/CalendarPage";
@@ -25,11 +26,15 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<AppLayout><DashboardPage /></AppLayout>} />
-        <Route path="/employees" element={<AppLayout><EmployeesPage /></AppLayout>} />
-        <Route path="/services" element={<AppLayout><ServicesPage /></AppLayout>} />
+        <Route path="/anagrafiche/cdc" element={<AppLayout><CdcPage /></AppLayout>} />
+        <Route path="/anagrafiche/servizi" element={<AppLayout><ServicesPage /></AppLayout>} />
+        <Route path="/anagrafiche/dipendenti" element={<AppLayout><EmployeesPage /></AppLayout>} />
         <Route path="/shifts" element={<AppLayout><ShiftsPage /></AppLayout>} />
         <Route path="/holidays" element={<AppLayout><HolidaysPage /></AppLayout>} />
         <Route path="/calendar" element={<AppLayout><CalendarPage /></AppLayout>} />
+        {/* Redirect vecchi path */}
+        <Route path="/employees" element={<Navigate to="/anagrafiche/dipendenti" replace />} />
+        <Route path="/services" element={<Navigate to="/anagrafiche/servizi" replace />} />
       </Routes>
       <Toaster position="top-right" richColors theme="dark" />
     </BrowserRouter>

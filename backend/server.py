@@ -114,6 +114,20 @@ class ServiceResponse(BaseModel):
     lat: Optional[float] = None
     lng: Optional[float] = None
 
+class CdcCreate(BaseModel):
+    codice: str
+    descrizione: str
+
+class CdcUpdate(BaseModel):
+    codice: Optional[str] = None
+    descrizione: Optional[str] = None
+
+class CdcResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    codice: str
+    descrizione: str
+
 # ============ EMPLOYEE ROUTES ============
 
 @api_router.get("/employees", response_model=List[EmployeeResponse])
@@ -245,6 +259,45 @@ async def delete_holiday(holiday_id: str):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Festività non trovata")
     return {"message": "Festività eliminata"}
+
+# ============ CDC ROUTES ============
+
+@api_router.get("/cdc", response_model=List[CdcResponse])
+async def get_cdc():
+    cdc_list = await db.cdc.find({}, {"_id": 0}).sort("codice", 1).to_list(1000)
+    return cdc_list
+
+@api_router.post("/cdc", response_model=CdcResponse)
+async def create_cdc(cdc: CdcCreate):
+    existing = await db.cdc.find_one({"codice": cdc.codice}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Codice CDC già presente")
+    doc = {
+        "id": str(uuid.uuid4()),
+        "codice": cdc.codice,
+        "descrizione": cdc.descrizione
+    }
+    await db.cdc.insert_one(doc)
+    del doc["_id"]
+    return doc
+
+@api_router.put("/cdc/{cdc_id}", response_model=CdcResponse)
+async def update_cdc(cdc_id: str, cdc: CdcUpdate):
+    update_data = {k: v for k, v in cdc.model_dump().items() if v is not None}
+    if not update_data:
+        raise HTTPException(status_code=400, detail="Nessun dato da aggiornare")
+    result = await db.cdc.update_one({"id": cdc_id}, {"$set": update_data})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="CDC non trovato")
+    updated = await db.cdc.find_one({"id": cdc_id}, {"_id": 0})
+    return updated
+
+@api_router.delete("/cdc/{cdc_id}")
+async def delete_cdc(cdc_id: str):
+    result = await db.cdc.delete_one({"id": cdc_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="CDC non trovato")
+    return {"message": "CDC eliminato"}
 
 # ============ SERVICE ROUTES ============
 
