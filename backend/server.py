@@ -849,7 +849,7 @@ async def report_absence_hours(year: int, month: int):
 
 @api_router.get("/")
 async def root():
-    return {"message": "TurniGuard API"}
+    return {"message": "TurniFy API"}
 
 app.include_router(api_router)
 

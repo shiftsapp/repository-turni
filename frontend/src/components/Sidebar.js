@@ -33,7 +33,7 @@ export const Sidebar = () => {
             <Clock className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h1 className="text-lg font-bold tracking-tight font-[Outfit]" data-testid="app-title">TurniGuard</h1>
+            <h1 className="text-lg font-bold tracking-tight font-[Outfit]" data-testid="app-title">TurniFy</h1>
             <p className="text-xs text-muted-foreground">Gestione Turni</p>
           </div>
         </div>

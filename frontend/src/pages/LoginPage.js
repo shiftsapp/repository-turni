@@ -45,7 +45,7 @@ export default function LoginPage() {
             <Clock className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight font-[Outfit] text-foreground">TurniGuard</h1>
+            <h1 className="text-3xl font-bold tracking-tight font-[Outfit] text-foreground">TurniFy</h1>
             <p className="text-sm text-muted-foreground">Gestione Turnistica</p>
           </div>
         </div>
