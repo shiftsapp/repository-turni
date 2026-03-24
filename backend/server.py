@@ -76,8 +76,10 @@ class HolidayResponse(BaseModel):
 
 class ShiftCreate(BaseModel):
     employee_id: str
-    data: str  # YYYY-MM-DD
-    tipo: str  # mattina, centrale, pomeriggio
+    data: Optional[str] = None  # YYYY-MM-DD single day
+    data_inizio: Optional[str] = None  # YYYY-MM-DD range start
+    data_fine: Optional[str] = None  # YYYY-MM-DD range end
+    tipo: str
 
 class ShiftResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -542,32 +544,62 @@ async def get_shifts_by_month(year: int, month: int):
     ).to_list(5000)
     return shifts
 
-@api_router.post("/shifts", response_model=ShiftResponse)
+@api_router.post("/shifts")
 async def create_shift(shift: ShiftCreate):
+    from datetime import timedelta
+    
     emp = await db.employees.find_one({"id": shift.employee_id}, {"_id": 0})
     if not emp:
         raise HTTPException(status_code=404, detail="Dipendente non trovato")
     if not emp["attivo"]:
         raise HTTPException(status_code=400, detail="Il dipendente non è attivo e non può essere assegnato a turni")
     
-    existing = await db.shifts.find_one(
-        {"employee_id": shift.employee_id, "data": shift.data},
-        {"_id": 0}
-    )
-    if existing:
-        raise HTTPException(status_code=400, detail="Il dipendente ha già un turno assegnato per questa data")
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     
-    doc = {
-        "id": str(uuid.uuid4()),
-        "employee_id": shift.employee_id,
-        "employee_nome": emp["nome"],
-        "employee_cognome": emp["cognome"],
-        "data": shift.data,
-        "tipo": shift.tipo
-    }
-    await db.shifts.insert_one(doc)
-    del doc["_id"]
-    return doc
+    if shift.data_inizio and shift.data_fine:
+        start = datetime.strptime(shift.data_inizio, "%Y-%m-%d")
+        end = datetime.strptime(shift.data_fine, "%Y-%m-%d")
+        if end < start:
+            raise HTTPException(status_code=400, detail="La data fine non può essere precedente alla data inizio")
+        dates = []
+        current = start
+        while current <= end:
+            dates.append(current.strftime("%Y-%m-%d"))
+            current += timedelta(days=1)
+    elif shift.data:
+        dates = [shift.data]
+    else:
+        dates = [today]
+    
+    created = []
+    skipped = 0
+    for d in dates:
+        existing = await db.shifts.find_one(
+            {"employee_id": shift.employee_id, "data": d},
+            {"_id": 0}
+        )
+        if existing:
+            skipped += 1
+            continue
+        doc = {
+            "id": str(uuid.uuid4()),
+            "employee_id": shift.employee_id,
+            "employee_nome": emp["nome"],
+            "employee_cognome": emp["cognome"],
+            "data": d,
+            "tipo": shift.tipo
+        }
+        await db.shifts.insert_one(doc)
+        del doc["_id"]
+        created.append(doc)
+    
+    if not created and skipped > 0:
+        raise HTTPException(status_code=400, detail=f"Il dipendente ha già turni assegnati per le date selezionate")
+    
+    if len(created) == 1:
+        return created[0]
+    
+    return {"message": f"Creati {len(created)} turni" + (f" ({skipped} già esistenti)" if skipped else ""), "count": len(created)}
 
 @api_router.delete("/shifts/{shift_id}")
 async def delete_shift(shift_id: str):

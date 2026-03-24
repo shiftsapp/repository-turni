@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { ChevronLeft, ChevronRight, Plus, Trash2, Clock } from 'lucide-react';
 
@@ -36,6 +37,8 @@ export default function ShiftsPage() {
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedEmployee, setSelectedEmployee] = useState('');
   const [selectedShiftType, setSelectedShiftType] = useState('');
+  const [shiftDataInizio, setShiftDataInizio] = useState('');
+  const [shiftDataFine, setShiftDataFine] = useState('');
   const [shiftTypes, setShiftTypes] = useState([]);
   const [saving, setSaving] = useState(false);
 
@@ -124,9 +127,12 @@ export default function ShiftsPage() {
   };
 
   const openShiftDialog = (day) => {
-    setSelectedDate(getDateStr(day));
+    const dateStr = getDateStr(day);
+    setSelectedDate(dateStr);
     setSelectedEmployee('');
     setSelectedShiftType('');
+    setShiftDataInizio(dateStr);
+    setShiftDataFine(dateStr);
     setDialogOpen(true);
   };
 
@@ -137,11 +143,17 @@ export default function ShiftsPage() {
     }
     setSaving(true);
     try {
-      await api.post('/shifts', {
+      const payload = {
         employee_id: selectedEmployee,
-        data: selectedDate,
         tipo: selectedShiftType
-      });
+      };
+      if (shiftDataInizio && shiftDataFine && shiftDataInizio !== shiftDataFine) {
+        payload.data_inizio = shiftDataInizio;
+        payload.data_fine = shiftDataFine;
+      } else {
+        payload.data = shiftDataInizio || selectedDate;
+      }
+      await api.post('/shifts', payload);
       toast.success('Turno assegnato');
       setDialogOpen(false);
       refreshShifts();
@@ -297,9 +309,9 @@ export default function ShiftsPage() {
           <DialogHeader>
             <DialogTitle className="font-[Outfit] flex items-center gap-2">
               <Clock className="w-5 h-5" />
-              Assegna Turno — {selectedDate}
+              Assegna Turno
             </DialogTitle>
-            <DialogDescription>Seleziona il dipendente e il tipo di turno</DialogDescription>
+            <DialogDescription>Seleziona il dipendente, il tipo di turno e il periodo</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -332,6 +344,17 @@ export default function ShiftsPage() {
                 </SelectContent>
               </Select>
             </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Data Inizio</Label>
+                <Input type="date" value={shiftDataInizio} onChange={(e) => setShiftDataInizio(e.target.value)} data-testid="shift-data-inizio" />
+              </div>
+              <div className="space-y-2">
+                <Label>Data Fine</Label>
+                <Input type="date" value={shiftDataFine} onChange={(e) => setShiftDataFine(e.target.value)} data-testid="shift-data-fine" />
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">Se le date non vengono modificate, il turno viene assegnato per il giorno selezionato.</p>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)} data-testid="shift-cancel-btn">Annulla</Button>
