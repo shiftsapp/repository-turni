@@ -21,11 +21,12 @@ Applicazione per la gestione della turnistica del personale sanitario.
 8. Tema UI chiaro/scuro
 9. Sidebar navigazione con anagrafiche raggruppate
 10. Report mensili esportabili in PDF (ore lavorate + assenze per tipologia)
+11. Permesso in modifica turno (tipo permesso + durata ore/minuti, sottratto dal report ore)
 
 ## Completato
 - [x] MVP completo con tutte le anagrafiche CRUD
 - [x] Calendario turni con filtri servizio, range date, controllo conflitti
-- [x] Calendario assenze
+- [x] Calendario assenze con cognome completo nei badge
 - [x] Calendario festivita
 - [x] Sidebar con menu anagrafiche espandibile
 - [x] Tema chiaro/scuro
@@ -33,10 +34,13 @@ Applicazione per la gestione della turnistica del personale sanitario.
 - [x] Dropdown dinamici collegati tra anagrafiche
 - [x] Visualizzazione turni: cognome completo, orari, colore dinamico, ordinamento ora
 - [x] Modifica turni futuri dal calendario
-- [x] Focus settimana corrente nella maschera turni (auto-scroll + evidenziazione visiva)
-- [x] Cognome completo nei badge assenze
+- [x] Focus settimana corrente nella maschera turni
+- [x] Persistenza tab servizio selezionato (localStorage)
+- [x] Controllo assenze nella creazione/modifica turni
 - [x] Report ore mensili per dipendente con esportazione PDF
 - [x] Report assenze per dipendente per tipologia con esportazione PDF
+- [x] Campi permesso in modifica turno (tipo + durata ore/minuti)
+- [x] Ore permessi sottratte dal report e visualizzate in colonna dedicata
 
 ## Backlog
 - **P1**: Calcolo festivita mobili (Pasqua/Pasquetta)
@@ -47,7 +51,7 @@ Applicazione per la gestione della turnistica del personale sanitario.
 - `services`: {cdc_id, tipo_servizio, servizio, indirizzo, lat, lon}
 - `cdcs`: {codice, descrizione}
 - `shift_types`: {nome, ora_inizio, ora_fine, tipo_servizio, durata}
-- `shifts`: {employee_id, data, tipo, shift_type_id}
+- `shifts`: {employee_id, data, tipo, shift_type_id, permesso_tipo, permesso_durata_minuti}
 - `absences`: {employee_id, tipo, data_inizio, data_fine}
 - `holidays`: {data, nome, ricorrente}
 
@@ -56,11 +60,11 @@ Applicazione per la gestione della turnistica del personale sanitario.
 - `/api/services` (GET, POST, PUT, DELETE)
 - `/api/cdcs` (GET, POST, PUT, DELETE)
 - `/api/shift-types` (GET, POST, PUT, DELETE)
-- `/api/shifts` (GET, POST, PUT, DELETE)
+- `/api/shifts` (GET, POST, PUT, DELETE) - PUT include permesso_tipo e permesso_durata_minuti
 - `/api/absences` (GET, POST, PUT, DELETE)
 - `/api/holidays` (GET, POST, PUT, DELETE)
-- `/api/reports/monthly-hours` (GET) - Report ore mensili per dipendente
-- `/api/reports/absence-hours` (GET) - Report assenze per dipendente e tipologia
+- `/api/reports/monthly-hours` (GET) - Report ore mensili con ore permessi
+- `/api/reports/absence-hours` (GET) - Report assenze per tipologia
 
 ## File Principali
 - `/app/backend/server.py`

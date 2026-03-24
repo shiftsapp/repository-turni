@@ -42,6 +42,9 @@ export default function ShiftsPage() {
   const [shiftTypes, setShiftTypes] = useState([]);
   const [saving, setSaving] = useState(false);
   const [editingShift, setEditingShift] = useState(null);
+  const [permessoTipo, setPermessoTipo] = useState('');
+  const [permessoDurata, setPermessoDurata] = useState('');
+  const [permessoUnita, setPermessoUnita] = useState('ore');
   const todayRef = useRef(null);
 
   const year = currentDate.getFullYear();
@@ -155,6 +158,9 @@ export default function ShiftsPage() {
     setShiftDataInizio(dateStr);
     setShiftDataFine(dateStr);
     setEditingShift(null);
+    setPermessoTipo('');
+    setPermessoDurata('');
+    setPermessoUnita('ore');
     setDialogOpen(true);
   };
 
@@ -167,6 +173,19 @@ export default function ShiftsPage() {
     setShiftDataInizio(shift.data);
     setShiftDataFine(shift.data);
     setSelectedDate(shift.data);
+    setPermessoTipo(shift.permesso_tipo || '');
+    if (shift.permesso_durata_minuti) {
+      if (shift.permesso_durata_minuti >= 60 && shift.permesso_durata_minuti % 60 === 0) {
+        setPermessoDurata(String(shift.permesso_durata_minuti / 60));
+        setPermessoUnita('ore');
+      } else {
+        setPermessoDurata(String(shift.permesso_durata_minuti));
+        setPermessoUnita('minuti');
+      }
+    } else {
+      setPermessoDurata('');
+      setPermessoUnita('ore');
+    }
     setDialogOpen(true);
   };
 
@@ -178,11 +197,16 @@ export default function ShiftsPage() {
     setSaving(true);
     try {
       if (editingShift) {
+        const durataMinuti = permessoDurata
+          ? (permessoUnita === 'ore' ? parseFloat(permessoDurata) * 60 : parseInt(permessoDurata))
+          : null;
         await api.put(`/shifts/${editingShift.id}`, {
           employee_id: selectedEmployee,
           tipo: selectedShiftType,
           data_inizio: shiftDataInizio,
-          data_fine: shiftDataFine
+          data_fine: shiftDataFine,
+          permesso_tipo: permessoTipo || null,
+          permesso_durata_minuti: permessoTipo ? Math.round(durataMinuti) : null
         });
         toast.success('Turno aggiornato');
       } else {
@@ -356,6 +380,9 @@ export default function ShiftsPage() {
                               <div className="flex flex-col leading-tight min-w-0">
                                 <span className="font-medium truncate">{s.employee_cognome}</span>
                                 {st && <span className="opacity-70">{st.ora_inizio}-{st.ora_fine}</span>}
+                                {s.permesso_tipo && s.permesso_tipo !== 'nessuno' && (
+                                  <span className="text-amber-400 opacity-90 truncate">P {s.permesso_durata_minuti >= 60 ? `${Math.round(s.permesso_durata_minuti / 60)}h` : `${s.permesso_durata_minuti}m`}</span>
+                                )}
                               </div>
                               <div className="flex items-center gap-0.5 shrink-0 ml-0.5">
                                 {isFuture && (
@@ -451,6 +478,53 @@ export default function ShiftsPage() {
                   <Input type="date" value={shiftDataFine} onChange={(e) => setShiftDataFine(e.target.value)} data-testid="shift-data-fine" />
                 </div>
               </div>
+            )}
+            {editingShift && (
+              <>
+                <div className="space-y-2">
+                  <Label>Tipo Permesso</Label>
+                  <Select value={permessoTipo} onValueChange={setPermessoTipo}>
+                    <SelectTrigger data-testid="shift-permesso-tipo-select">
+                      <SelectValue placeholder="Nessun permesso" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="nessuno">Nessun permesso</SelectItem>
+                      <SelectItem value="permesso_personale">Permesso personale</SelectItem>
+                      <SelectItem value="visita_medica">Visita medica</SelectItem>
+                      <SelectItem value="permesso_sindacale">Permesso sindacale</SelectItem>
+                      <SelectItem value="permesso_studio">Permesso studio</SelectItem>
+                      <SelectItem value="allattamento">Allattamento</SelectItem>
+                      <SelectItem value="altro">Altro</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                {permessoTipo && permessoTipo !== 'nessuno' && (
+                  <div className="space-y-2">
+                    <Label>Durata Permesso</Label>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="number"
+                        min="0"
+                        step={permessoUnita === 'ore' ? '0.5' : '1'}
+                        value={permessoDurata}
+                        onChange={(e) => setPermessoDurata(e.target.value)}
+                        placeholder="Durata"
+                        className="flex-1"
+                        data-testid="shift-permesso-durata"
+                      />
+                      <Select value={permessoUnita} onValueChange={setPermessoUnita}>
+                        <SelectTrigger className="w-[120px]" data-testid="shift-permesso-unita">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="ore">Ore</SelectItem>
+                          <SelectItem value="minuti">Minuti</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </div>
           <DialogFooter>

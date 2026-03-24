@@ -49,6 +49,7 @@ export default function ReportPage() {
 
   const totalHours = hoursData.reduce((sum, r) => sum + r.ore_totali, 0);
   const totalShifts = hoursData.reduce((sum, r) => sum + r.turni, 0);
+  const totalPermessi = hoursData.reduce((sum, r) => sum + (r.ore_permessi || 0), 0);
   const totalAbsDays = absenceData.reduce((sum, r) => sum + r.totale_giorni, 0);
 
   const exportHoursPDF = () => {
@@ -59,11 +60,11 @@ export default function ReportPage() {
     doc.setFontSize(10);
     doc.text(`Generato il ${new Date().toLocaleDateString('it-IT')}`, 14, 28);
 
-    const headers = [['Cognome', 'Nome', 'Servizio', 'Turni', 'Ore Totali', 'Ore Contrattuali']];
+    const headers = [['Cognome', 'Nome', 'Servizio', 'Turni', 'Ore Permessi', 'Ore Totali', 'Ore Contrattuali']];
     const rows = hoursData.map(r => [
-      r.cognome, r.nome, r.servizio || '-', r.turni, r.ore_totali, r.ore_contrattuali || '-'
+      r.cognome, r.nome, r.servizio || '-', r.turni, r.ore_permessi || 0, r.ore_totali, r.ore_contrattuali || '-'
     ]);
-    rows.push(['', '', 'TOTALE', totalShifts, totalHours.toFixed(2), '']);
+    rows.push(['', '', 'TOTALE', totalShifts, totalPermessi.toFixed(2), totalHours.toFixed(2), '']);
 
     autoTable(doc, {
       head: headers,
@@ -178,6 +179,7 @@ export default function ReportPage() {
                         <th className="text-left py-3 px-3 font-medium text-muted-foreground">Nome</th>
                         <th className="text-left py-3 px-3 font-medium text-muted-foreground">Servizio</th>
                         <th className="text-center py-3 px-3 font-medium text-muted-foreground">Turni</th>
+                        <th className="text-center py-3 px-3 font-medium text-amber-400">Ore Permessi</th>
                         <th className="text-center py-3 px-3 font-medium text-muted-foreground">Ore Totali</th>
                         <th className="text-center py-3 px-3 font-medium text-muted-foreground">Ore Contrattuali</th>
                       </tr>
@@ -189,6 +191,7 @@ export default function ReportPage() {
                           <td className="py-3 px-3">{r.nome}</td>
                           <td className="py-3 px-3 text-muted-foreground">{r.servizio || '-'}</td>
                           <td className="py-3 px-3 text-center">{r.turni}</td>
+                          <td className="py-3 px-3 text-center text-amber-400">{r.ore_permessi || '-'}</td>
                           <td className="py-3 px-3 text-center font-semibold text-primary">{r.ore_totali}</td>
                           <td className="py-3 px-3 text-center text-muted-foreground">{r.ore_contrattuali || '-'}</td>
                         </tr>
@@ -198,6 +201,7 @@ export default function ReportPage() {
                       <tr className="bg-muted/20 font-semibold">
                         <td className="py-3 px-3" colSpan={3}>Totale</td>
                         <td className="py-3 px-3 text-center">{totalShifts}</td>
+                        <td className="py-3 px-3 text-center text-amber-400">{totalPermessi > 0 ? totalPermessi.toFixed(2) : '-'}</td>
                         <td className="py-3 px-3 text-center text-primary">{totalHours.toFixed(2)}</td>
                         <td></td>
                       </tr>
