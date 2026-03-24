@@ -288,7 +288,11 @@ export default function ShiftsPage() {
                         {holiday && <span className="text-[9px] text-red-400 truncate max-w-[60px]">{holidayName}</span>}
                       </div>
                       <div className="space-y-0.5">
-                        {dayShifts.map(s => {
+                        {[...dayShifts].sort((a, b) => {
+                          const stA = shiftTypes.find(t => t.nome === a.tipo);
+                          const stB = shiftTypes.find(t => t.nome === b.tipo);
+                          return (stA?.ora_inizio || '99:99').localeCompare(stB?.ora_inizio || '99:99');
+                        }).map(s => {
                           const stIdx = shiftTypes.findIndex(t => t.nome === s.tipo);
                           const st = stIdx >= 0 ? shiftTypes[stIdx] : null;
                           const color = DYNAMIC_COLORS[stIdx >= 0 ? stIdx % DYNAMIC_COLORS.length : 0];
