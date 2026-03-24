@@ -30,6 +30,7 @@ export default function AbsencesPage() {
   const [absences, setAbsences] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [services, setServices] = useState([]);
+  const [cdcList, setCdcList] = useState([]);
   const [selectedService, setSelectedService] = useState(null);
   const [holidays, setHolidays] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -47,16 +48,18 @@ export default function AbsencesPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [absRes, empRes, holRes, svcRes] = await Promise.all([
+      const [absRes, empRes, holRes, svcRes, cdcRes] = await Promise.all([
         api.get(`/absences/month?year=${year}&month=${month + 1}`),
         api.get('/employees'),
         api.get('/holidays'),
-        api.get('/services')
+        api.get('/services'),
+        api.get('/cdc')
       ]);
       setAbsences(absRes.data);
       setEmployees(empRes.data);
       setHolidays(holRes.data);
       setServices(svcRes.data);
+      setCdcList(cdcRes.data);
       if (svcRes.data.length > 0 && !selectedService) {
         setSelectedService(svcRes.data[0].servizio);
       }
@@ -190,20 +193,23 @@ export default function AbsencesPage() {
       {/* Service Tabs */}
       {services.length > 0 && (
         <div className="flex items-center gap-1 mb-4 overflow-x-auto pb-1" data-testid="absence-service-tabs">
-          {services.map(svc => (
-            <button
-              key={svc.id}
-              onClick={() => setSelectedService(svc.servizio)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                selectedService === svc.servizio
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground'
-              }`}
-              data-testid={`absence-service-tab-${svc.id}`}
-            >
-              {svc.servizio}
-            </button>
-          ))}
+          {services.map(svc => {
+            const cdcDesc = cdcList.find(c => c.codice === svc.cdc)?.descrizione;
+            return (
+              <button
+                key={svc.id}
+                onClick={() => setSelectedService(svc.servizio)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                  selectedService === svc.servizio
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground'
+                }`}
+                data-testid={`absence-service-tab-${svc.id}`}
+              >
+                {cdcDesc ? `${cdcDesc} — ` : ''}{svc.servizio}
+              </button>
+            );
+          })}
         </div>
       )}
 
