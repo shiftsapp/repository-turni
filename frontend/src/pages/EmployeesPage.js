@@ -107,7 +107,7 @@ export default function EmployeesPage() {
     <div data-testid="employees-page">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight font-[Outfit]" data-testid="employees-title">Anagrafica</h1>
+          <h1 className="text-4xl font-bold tracking-tight font-[Outfit]" data-testid="employees-title">Anagrafica Dipendenti</h1>
           <p className="text-muted-foreground mt-1">Gestione dipendenti e risorse</p>
         </div>
         <Button onClick={openCreateDialog} className="gap-2" data-testid="add-employee-btn">

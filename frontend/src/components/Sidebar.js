@@ -1,11 +1,12 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Users, CalendarDays, PartyPopper, Clock, Shield } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarDays, PartyPopper, Clock, Shield, Building2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 const navItems = [
   { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/employees', icon: Users, label: 'Anagrafica' },
+  { to: '/employees', icon: Users, label: 'Anagrafica Dipendenti' },
+  { to: '/services', icon: Building2, label: 'Anagrafica Servizio' },
   { to: '/shifts', icon: Clock, label: 'Turni' },
   { to: '/holidays', icon: PartyPopper, label: 'Festività' },
   { to: '/calendar', icon: CalendarDays, label: 'Calendario' },

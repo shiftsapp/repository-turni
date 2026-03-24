@@ -88,6 +88,32 @@ class ShiftResponse(BaseModel):
     data: str
     tipo: str
 
+class ServiceCreate(BaseModel):
+    cdc: str
+    tipo_servizio: str
+    servizio: str
+    indirizzo: str = ""
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+
+class ServiceUpdate(BaseModel):
+    cdc: Optional[str] = None
+    tipo_servizio: Optional[str] = None
+    servizio: Optional[str] = None
+    indirizzo: Optional[str] = None
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+
+class ServiceResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    cdc: str
+    tipo_servizio: str
+    servizio: str
+    indirizzo: str = ""
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+
 # ============ EMPLOYEE ROUTES ============
 
 @api_router.get("/employees", response_model=List[EmployeeResponse])
@@ -219,6 +245,48 @@ async def delete_holiday(holiday_id: str):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Festività non trovata")
     return {"message": "Festività eliminata"}
+
+# ============ SERVICE ROUTES ============
+
+@api_router.get("/services", response_model=List[ServiceResponse])
+async def get_services():
+    services = await db.services.find({}, {"_id": 0}).sort("servizio", 1).to_list(1000)
+    return services
+
+@api_router.post("/services", response_model=ServiceResponse)
+async def create_service(svc: ServiceCreate):
+    doc = {
+        "id": str(uuid.uuid4()),
+        "cdc": svc.cdc,
+        "tipo_servizio": svc.tipo_servizio,
+        "servizio": svc.servizio,
+        "indirizzo": svc.indirizzo,
+        "lat": svc.lat,
+        "lng": svc.lng
+    }
+    await db.services.insert_one(doc)
+    del doc["_id"]
+    return doc
+
+@api_router.put("/services/{service_id}", response_model=ServiceResponse)
+async def update_service(service_id: str, svc: ServiceUpdate):
+    update_data = {k: v for k, v in svc.model_dump().items() if v is not None}
+    if not update_data:
+        raise HTTPException(status_code=400, detail="Nessun dato da aggiornare")
+    
+    result = await db.services.update_one({"id": service_id}, {"$set": update_data})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Servizio non trovato")
+    
+    updated = await db.services.find_one({"id": service_id}, {"_id": 0})
+    return updated
+
+@api_router.delete("/services/{service_id}")
+async def delete_service(service_id: str):
+    result = await db.services.delete_one({"id": service_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Servizio non trovato")
+    return {"message": "Servizio eliminato"}
 
 # ============ SHIFT ROUTES ============
 
