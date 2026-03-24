@@ -177,7 +177,7 @@ export default function ShiftTypesPage() {
                     <TableCell className="font-mono text-sm">{st.ora_fine}</TableCell>
                     <TableCell>
                       <Badge className="bg-primary/15 text-primary border-0 text-xs font-semibold">
-                        {st.ore_totali}h
+                        {calcOre(st.ora_inizio, st.ora_fine)}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -238,7 +238,7 @@ export default function ShiftTypesPage() {
               <div className="p-3 rounded-lg bg-primary/10 border border-primary/20" data-testid="ore-calcolate-box">
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Ore calcolate <span className="text-xs opacity-60">(pausa 30min inclusa)</span>:</span>
-                  <span className="text-lg font-bold text-primary font-[Outfit]">{oreCalcolate} ({oreNum})</span>
+                  <span className="text-lg font-bold text-primary font-[Outfit]">{oreCalcolate}</span>
                 </div>
               </div>
             )}
