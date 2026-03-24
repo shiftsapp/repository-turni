@@ -8,13 +8,13 @@ const anagraficheItems = [
   { to: '/anagrafiche/servizi', icon: Building2, label: 'Servizio' },
   { to: '/anagrafiche/dipendenti', icon: Users, label: 'Dipendenti' },
   { to: '/anagrafiche/turni', icon: Timer, label: 'Turni' },
+  { to: '/holidays', icon: PartyPopper, label: 'Festività' },
 ];
 
 const mainItems = [
   { to: '/', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/shifts', icon: Clock, label: 'Turni' },
   { to: '/absences', icon: UserX, label: 'Assenze' },
-  { to: '/holidays', icon: PartyPopper, label: 'Festività' },
   { to: '/calendar', icon: CalendarDays, label: 'Calendario' },
   { to: '/report', icon: FileBarChart, label: 'Report' },
   { to: '/theme', icon: Palette, label: 'Tema' },
@@ -22,7 +22,7 @@ const mainItems = [
 
 export const Sidebar = () => {
   const location = useLocation();
-  const isAnagraficheActive = location.pathname.startsWith('/anagrafiche');
+  const isAnagraficheActive = location.pathname.startsWith('/anagrafiche') || location.pathname === '/holidays';
   const [anagraficheOpen, setAnagraficheOpen] = useState(isAnagraficheActive);
 
   return (
@@ -67,7 +67,7 @@ export const Sidebar = () => {
             <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${anagraficheOpen ? 'rotate-180' : ''}`} />
           </button>
           <div
-            className={`overflow-hidden transition-all duration-200 ${anagraficheOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`}
+            className={`overflow-hidden transition-all duration-200 ${anagraficheOpen ? 'max-h-52 opacity-100' : 'max-h-0 opacity-0'}`}
           >
             <div className="ml-4 pl-3 border-l border-border/50 space-y-0.5 mt-1">
               {anagraficheItems.map(item => (
