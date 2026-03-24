@@ -214,7 +214,10 @@ export default function ServicesPage() {
                     onClick={() => setDetailService(detailService?.id === svc.id ? null : svc)}
                     data-testid={`service-row-${svc.id}`}
                   >
-                    <TableCell className="font-mono text-xs">{svc.cdc}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      <span>{svc.cdc}</span>
+                      {(() => { const found = cdcList.find(c => c.codice === svc.cdc); return found ? <span className="ml-2 text-muted-foreground font-sans">— {found.descrizione}</span> : null; })()}
+                    </TableCell>
                     <TableCell className="text-sm">{svc.tipo_servizio}</TableCell>
                     <TableCell className="font-medium">{svc.servizio}</TableCell>
                     <TableCell className="text-sm text-muted-foreground max-w-[250px] truncate">{svc.indirizzo || '—'}</TableCell>
