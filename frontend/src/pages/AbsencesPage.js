@@ -206,7 +206,10 @@ export default function AbsencesPage() {
                 }`}
                 data-testid={`absence-service-tab-${svc.id}`}
               >
-                {cdcDesc ? `${cdcDesc} — ` : ''}{svc.servizio}
+                <div className="flex flex-col items-center leading-tight">
+                  {cdcDesc && <span className="text-[11px] opacity-70">{cdcDesc}</span>}
+                  <span>{svc.servizio}</span>
+                </div>
               </button>
             );
           })}
