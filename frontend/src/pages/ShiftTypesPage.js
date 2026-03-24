@@ -17,6 +17,8 @@ function calcOre(inizio, fine) {
   const [h2, m2] = fine.split(':').map(Number);
   let totalMin = (h2 * 60 + m2) - (h1 * 60 + m1);
   if (totalMin < 0) totalMin += 24 * 60;
+  totalMin -= 30; // pausa 30 minuti
+  if (totalMin < 0) totalMin = 0;
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;
   return m > 0 ? `${h}h ${m}m` : `${h}h`;
@@ -28,6 +30,8 @@ function calcOreNum(inizio, fine) {
   const [h2, m2] = fine.split(':').map(Number);
   let totalMin = (h2 * 60 + m2) - (h1 * 60 + m1);
   if (totalMin < 0) totalMin += 24 * 60;
+  totalMin -= 30; // pausa 30 minuti
+  if (totalMin < 0) totalMin = 0;
   return Math.round(totalMin / 60 * 100) / 100;
 }
 
@@ -233,7 +237,7 @@ export default function ShiftTypesPage() {
             {formData.ora_inizio && formData.ora_fine && (
               <div className="p-3 rounded-lg bg-primary/10 border border-primary/20" data-testid="ore-calcolate-box">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-muted-foreground">Ore calcolate:</span>
+                  <span className="text-sm text-muted-foreground">Ore calcolate <span className="text-xs opacity-60">(pausa 30min inclusa)</span>:</span>
                   <span className="text-lg font-bold text-primary font-[Outfit]">{oreCalcolate} ({oreNum})</span>
                 </div>
               </div>

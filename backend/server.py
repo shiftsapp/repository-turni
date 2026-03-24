@@ -386,6 +386,9 @@ def calc_hours(ora_inizio: str, ora_fine: str) -> float:
     total_min = (h2 * 60 + m2) - (h1 * 60 + m1)
     if total_min < 0:
         total_min += 24 * 60
+    total_min -= 30  # pausa 30 minuti
+    if total_min < 0:
+        total_min = 0
     return round(total_min / 60, 2)
 
 @api_router.get("/shift-types", response_model=List[ShiftTypeResponse])
