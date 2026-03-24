@@ -67,6 +67,15 @@ export default function ShiftsPage() {
     }
   }, [year, month]);
 
+  const refreshShifts = useCallback(async () => {
+    try {
+      const res = await api.get(`/shifts/month?year=${year}&month=${month + 1}`);
+      setShifts(res.data);
+    } catch (err) {
+      console.error('Errore aggiornamento turni');
+    }
+  }, [year, month]);
+
   useEffect(() => { fetchData(); }, [fetchData]);
 
   const prevMonth = () => setCurrentDate(new Date(year, month - 1, 1));
@@ -135,7 +144,7 @@ export default function ShiftsPage() {
       });
       toast.success('Turno assegnato');
       setDialogOpen(false);
-      fetchData();
+      refreshShifts();
     } catch (err) {
       toast.error(err.response?.data?.detail || 'Errore nell\'assegnazione');
     } finally {
@@ -147,7 +156,7 @@ export default function ShiftsPage() {
     try {
       await api.delete(`/shifts/${shiftId}`);
       toast.success('Turno eliminato');
-      fetchData();
+      refreshShifts();
     } catch (err) {
       toast.error('Errore nell\'eliminazione');
     }
