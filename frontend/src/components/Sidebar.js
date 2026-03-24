@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, CalendarDays, PartyPopper, Clock, Shield, Building2, FolderOpen, ChevronDown, Hash, UserX, Timer, Palette } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarDays, PartyPopper, Clock, Shield, Building2, FolderOpen, ChevronDown, Hash, UserX, Timer, Palette, FileBarChart } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 const anagraficheItems = [
@@ -16,6 +16,7 @@ const mainItems = [
   { to: '/absences', icon: UserX, label: 'Assenze' },
   { to: '/holidays', icon: PartyPopper, label: 'Festività' },
   { to: '/calendar', icon: CalendarDays, label: 'Calendario' },
+  { to: '/report', icon: FileBarChart, label: 'Report' },
   { to: '/theme', icon: Palette, label: 'Tema' },
 ];
 

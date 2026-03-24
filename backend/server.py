@@ -705,6 +705,113 @@ async def get_dashboard_stats():
 
 # ============ APP SETUP ============
 
+# ============ REPORT ROUTES ============
+
+@api_router.get("/reports/monthly-hours")
+async def report_monthly_hours(year: int, month: int):
+    start = f"{year}-{month:02d}-01"
+    if month == 12:
+        end = f"{year + 1}-01-01"
+    else:
+        end = f"{year}-{month + 1:02d}-01"
+    
+    shifts = await db.shifts.find(
+        {"data": {"$gte": start, "$lt": end}},
+        {"_id": 0}
+    ).to_list(10000)
+    
+    shift_types = {}
+    for st in await db.shift_types.find({}, {"_id": 0}).to_list(1000):
+        st["ore_totali"] = calc_hours(st["ora_inizio"], st["ora_fine"])
+        shift_types[st["nome"]] = st
+    
+    employees = {}
+    for emp in await db.employees.find({}, {"_id": 0}).to_list(5000):
+        employees[emp["id"]] = emp
+    
+    emp_hours = {}
+    for s in shifts:
+        eid = s["employee_id"]
+        st = shift_types.get(s.get("tipo", ""), {})
+        ore = st.get("ore_totali", 0)
+        if eid not in emp_hours:
+            emp_data = employees.get(eid, {})
+            emp_hours[eid] = {
+                "employee_id": eid,
+                "cognome": emp_data.get("cognome", ""),
+                "nome": emp_data.get("nome", ""),
+                "ore_contrattuali": emp_data.get("ore_contrattuali", ""),
+                "servizio": emp_data.get("servizio", ""),
+                "turni": 0,
+                "ore_totali": 0,
+                "dettaglio_turni": {}
+            }
+        emp_hours[eid]["turni"] += 1
+        emp_hours[eid]["ore_totali"] = round(emp_hours[eid]["ore_totali"] + ore, 2)
+        tipo_nome = s.get("tipo", "Altro")
+        emp_hours[eid]["dettaglio_turni"][tipo_nome] = emp_hours[eid]["dettaglio_turni"].get(tipo_nome, 0) + 1
+    
+    result = sorted(emp_hours.values(), key=lambda x: x["cognome"])
+    return result
+
+
+@api_router.get("/reports/absence-hours")
+async def report_absence_hours(year: int, month: int):
+    from datetime import date, timedelta
+    
+    month_start = date(year, month, 1)
+    if month == 12:
+        month_end = date(year + 1, 1, 1)
+    else:
+        month_end = date(year, month + 1, 1)
+    
+    start_str = month_start.isoformat()
+    end_str = month_end.isoformat()
+    
+    absences = await db.absences.find(
+        {"$or": [
+            {"data_inizio": {"$gte": start_str, "$lt": end_str}},
+            {"data_fine": {"$gte": start_str, "$lt": end_str}},
+            {"data_inizio": {"$lt": start_str}, "data_fine": {"$gte": start_str}}
+        ]},
+        {"_id": 0}
+    ).to_list(10000)
+    
+    employees = {}
+    for emp in await db.employees.find({}, {"_id": 0}).to_list(5000):
+        employees[emp["id"]] = emp
+    
+    emp_absences = {}
+    for a in absences:
+        eid = a["employee_id"]
+        if eid not in emp_absences:
+            emp_data = employees.get(eid, {})
+            emp_absences[eid] = {
+                "employee_id": eid,
+                "cognome": emp_data.get("cognome", ""),
+                "nome": emp_data.get("nome", ""),
+                "servizio": emp_data.get("servizio", ""),
+                "ferie": 0,
+                "permesso": 0,
+                "malattia": 0,
+                "totale_giorni": 0
+            }
+        
+        a_start = date.fromisoformat(a["data_inizio"])
+        a_end = date.fromisoformat(a["data_fine"])
+        eff_start = max(a_start, month_start)
+        eff_end = min(a_end, month_end - timedelta(days=1))
+        if eff_start <= eff_end:
+            days = (eff_end - eff_start).days + 1
+            tipo = a.get("tipo", "")
+            if tipo in emp_absences[eid]:
+                emp_absences[eid][tipo] += days
+            emp_absences[eid]["totale_giorni"] += days
+    
+    result = sorted(emp_absences.values(), key=lambda x: x["cognome"])
+    return result
+
+
 @api_router.get("/")
 async def root():
     return {"message": "TurniGuard API"}

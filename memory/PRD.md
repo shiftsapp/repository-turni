@@ -7,6 +7,7 @@ Applicazione per la gestione della turnistica del personale sanitario.
 - **Frontend**: React + TailwindCSS + Shadcn/UI
 - **Backend**: FastAPI + MongoDB (motor asincrono)
 - **Mappe**: react-leaflet + OpenStreetMap
+- **PDF**: jsPDF + jspdf-autotable
 - **Autenticazione**: Nessuna (accesso diretto amministratore)
 
 ## Requisiti Core
@@ -19,6 +20,7 @@ Applicazione per la gestione della turnistica del personale sanitario.
 7. Calendario Festivita
 8. Tema UI chiaro/scuro
 9. Sidebar navigazione con anagrafiche raggruppate
+10. Report mensili esportabili in PDF (ore lavorate + assenze per tipologia)
 
 ## Completato
 - [x] MVP completo con tutte le anagrafiche CRUD
@@ -32,13 +34,13 @@ Applicazione per la gestione della turnistica del personale sanitario.
 - [x] Visualizzazione turni: cognome completo, orari, colore dinamico, ordinamento ora
 - [x] Modifica turni futuri dal calendario
 - [x] Focus settimana corrente nella maschera turni (auto-scroll + evidenziazione visiva)
+- [x] Cognome completo nei badge assenze
+- [x] Report ore mensili per dipendente con esportazione PDF
+- [x] Report assenze per dipendente per tipologia con esportazione PDF
 
 ## Backlog
-- **P1**: Esportazione turni (CSV/PDF)
 - **P1**: Calcolo festivita mobili (Pasqua/Pasquetta)
-- **P2**: Statistiche ore mensili per dipendente
-- **P2**: Report assenze per dipendente
-- **Refactoring**: Componente CalendarGrid condiviso Turni/Assenze
+- **P2**: Refactoring componente CalendarGrid condiviso Turni/Assenze
 
 ## Schema DB
 - `employees`: {nome, cognome, cf, attivo, ore_contrattuali, servizio_id}
@@ -48,6 +50,17 @@ Applicazione per la gestione della turnistica del personale sanitario.
 - `shifts`: {employee_id, data, tipo, shift_type_id}
 - `absences`: {employee_id, tipo, data_inizio, data_fine}
 - `holidays`: {data, nome, ricorrente}
+
+## API Endpoints
+- `/api/employees` (GET, POST, PUT, DELETE)
+- `/api/services` (GET, POST, PUT, DELETE)
+- `/api/cdcs` (GET, POST, PUT, DELETE)
+- `/api/shift-types` (GET, POST, PUT, DELETE)
+- `/api/shifts` (GET, POST, PUT, DELETE)
+- `/api/absences` (GET, POST, PUT, DELETE)
+- `/api/holidays` (GET, POST, PUT, DELETE)
+- `/api/reports/monthly-hours` (GET) - Report ore mensili per dipendente
+- `/api/reports/absence-hours` (GET) - Report assenze per dipendente e tipologia
 
 ## File Principali
 - `/app/backend/server.py`
@@ -64,3 +77,4 @@ Applicazione per la gestione della turnistica del personale sanitario.
 - `/app/frontend/src/pages/DashboardPage.js`
 - `/app/frontend/src/pages/CalendarPage.js`
 - `/app/frontend/src/pages/HolidaysPage.js`
+- `/app/frontend/src/pages/ReportPage.js`

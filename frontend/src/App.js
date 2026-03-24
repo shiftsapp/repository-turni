@@ -12,6 +12,7 @@ import AbsencesPage from "@/pages/AbsencesPage";
 import ShiftTypesPage from "@/pages/ShiftTypesPage";
 import CalendarPage from "@/pages/CalendarPage";
 import ThemePage from "@/pages/ThemePage";
+import ReportPage from "@/pages/ReportPage";
 import { ThemeProvider, useTheme } from "@/components/ThemeProvider";
 
 const ThemedToaster = () => {
@@ -45,6 +46,7 @@ function App() {
         <Route path="/holidays" element={<AppLayout><HolidaysPage /></AppLayout>} />
         <Route path="/calendar" element={<AppLayout><CalendarPage /></AppLayout>} />
         <Route path="/theme" element={<AppLayout><ThemePage /></AppLayout>} />
+        <Route path="/report" element={<AppLayout><ReportPage /></AppLayout>} />
         {/* Redirect vecchi path */}
         <Route path="/employees" element={<Navigate to="/anagrafiche/dipendenti" replace />} />
         <Route path="/services" element={<Navigate to="/anagrafiche/servizi" replace />} />
