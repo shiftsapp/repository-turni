@@ -9,6 +9,7 @@ import CdcPage from "@/pages/CdcPage";
 import HolidaysPage from "@/pages/HolidaysPage";
 import ShiftsPage from "@/pages/ShiftsPage";
 import AbsencesPage from "@/pages/AbsencesPage";
+import ShiftTypesPage from "@/pages/ShiftTypesPage";
 import CalendarPage from "@/pages/CalendarPage";
 
 const AppLayout = ({ children }) => {
@@ -30,6 +31,7 @@ function App() {
         <Route path="/anagrafiche/cdc" element={<AppLayout><CdcPage /></AppLayout>} />
         <Route path="/anagrafiche/servizi" element={<AppLayout><ServicesPage /></AppLayout>} />
         <Route path="/anagrafiche/dipendenti" element={<AppLayout><EmployeesPage /></AppLayout>} />
+        <Route path="/anagrafiche/turni" element={<AppLayout><ShiftTypesPage /></AppLayout>} />
         <Route path="/shifts" element={<AppLayout><ShiftsPage /></AppLayout>} />
         <Route path="/absences" element={<AppLayout><AbsencesPage /></AppLayout>} />
         <Route path="/holidays" element={<AppLayout><HolidaysPage /></AppLayout>} />

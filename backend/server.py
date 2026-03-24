@@ -144,6 +144,27 @@ class AbsenceResponse(BaseModel):
     data_inizio: str
     data_fine: str
 
+class ShiftTypeCreate(BaseModel):
+    nome: str
+    ora_inizio: str  # HH:MM
+    ora_fine: str    # HH:MM
+    tipo_servizio: str  # SSN or LP
+
+class ShiftTypeUpdate(BaseModel):
+    nome: Optional[str] = None
+    ora_inizio: Optional[str] = None
+    ora_fine: Optional[str] = None
+    tipo_servizio: Optional[str] = None
+
+class ShiftTypeResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    nome: str
+    ora_inizio: str
+    ora_fine: str
+    tipo_servizio: str
+    ore_totali: float
+
 # ============ EMPLOYEE ROUTES ============
 
 @api_router.get("/employees", response_model=List[EmployeeResponse])
@@ -356,6 +377,62 @@ async def delete_service(service_id: str):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Servizio non trovato")
     return {"message": "Servizio eliminato"}
+
+# ============ SHIFT TYPE ROUTES (Anagrafica Turni) ============
+
+def calc_hours(ora_inizio: str, ora_fine: str) -> float:
+    h1, m1 = map(int, ora_inizio.split(':'))
+    h2, m2 = map(int, ora_fine.split(':'))
+    total_min = (h2 * 60 + m2) - (h1 * 60 + m1)
+    if total_min < 0:
+        total_min += 24 * 60
+    return round(total_min / 60, 2)
+
+@api_router.get("/shift-types", response_model=List[ShiftTypeResponse])
+async def get_shift_types_list():
+    items = await db.shift_types.find({}, {"_id": 0}).sort("nome", 1).to_list(1000)
+    for item in items:
+        item["ore_totali"] = calc_hours(item["ora_inizio"], item["ora_fine"])
+    return items
+
+@api_router.post("/shift-types", response_model=ShiftTypeResponse)
+async def create_shift_type(st: ShiftTypeCreate):
+    doc = {
+        "id": str(uuid.uuid4()),
+        "nome": st.nome,
+        "ora_inizio": st.ora_inizio,
+        "ora_fine": st.ora_fine,
+        "tipo_servizio": st.tipo_servizio,
+        "ore_totali": calc_hours(st.ora_inizio, st.ora_fine)
+    }
+    await db.shift_types.insert_one(doc)
+    del doc["_id"]
+    return doc
+
+@api_router.put("/shift-types/{st_id}", response_model=ShiftTypeResponse)
+async def update_shift_type(st_id: str, st: ShiftTypeUpdate):
+    update_data = {k: v for k, v in st.model_dump().items() if v is not None}
+    if not update_data:
+        raise HTTPException(status_code=400, detail="Nessun dato da aggiornare")
+    if "ora_inizio" in update_data or "ora_fine" in update_data:
+        current = await db.shift_types.find_one({"id": st_id}, {"_id": 0})
+        if current:
+            inizio = update_data.get("ora_inizio", current["ora_inizio"])
+            fine = update_data.get("ora_fine", current["ora_fine"])
+            update_data["ore_totali"] = calc_hours(inizio, fine)
+    result = await db.shift_types.update_one({"id": st_id}, {"$set": update_data})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Tipo turno non trovato")
+    updated = await db.shift_types.find_one({"id": st_id}, {"_id": 0})
+    updated["ore_totali"] = calc_hours(updated["ora_inizio"], updated["ora_fine"])
+    return updated
+
+@api_router.delete("/shift-types/{st_id}")
+async def delete_shift_type(st_id: str):
+    result = await db.shift_types.delete_one({"id": st_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Tipo turno non trovato")
+    return {"message": "Tipo turno eliminato"}
 
 # ============ ABSENCE ROUTES ============
 

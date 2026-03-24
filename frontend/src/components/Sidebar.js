@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, CalendarDays, PartyPopper, Clock, Shield, Building2, FolderOpen, ChevronDown, Hash, UserX } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarDays, PartyPopper, Clock, Shield, Building2, FolderOpen, ChevronDown, Hash, UserX, Timer } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 const anagraficheItems = [
   { to: '/anagrafiche/cdc', icon: Hash, label: 'CDC' },
   { to: '/anagrafiche/servizi', icon: Building2, label: 'Servizio' },
   { to: '/anagrafiche/dipendenti', icon: Users, label: 'Dipendenti' },
+  { to: '/anagrafiche/turni', icon: Timer, label: 'Turni' },
 ];
 
 const mainItems = [
