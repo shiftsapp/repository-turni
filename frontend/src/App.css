@@ -63,3 +63,17 @@
 .metric-card-green { box-shadow: 0 0 24px -8px rgba(16, 185, 129, 0.2); }
 .metric-card-amber { box-shadow: 0 0 24px -8px rgba(251, 191, 36, 0.2); }
 .metric-card-pink { box-shadow: 0 0 24px -8px rgba(244, 114, 182, 0.2); }
+
+/* Date input - calendar icon styling */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.7);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+input[type="date"] {
+  position: relative;
+}
