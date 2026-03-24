@@ -1,8 +1,6 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '@/components/AuthProvider';
-import { LayoutDashboard, Users, CalendarDays, PartyPopper, Clock, LogOut } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { NavLink } from 'react-router-dom';
+import { LayoutDashboard, Users, CalendarDays, PartyPopper, Clock, Shield } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 const navItems = [
@@ -14,14 +12,6 @@ const navItems = [
 ];
 
 export const Sidebar = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
   return (
     <aside className="fixed left-0 top-0 h-screen w-64 bg-card border-r border-border flex flex-col z-40" data-testid="sidebar">
       <div className="p-6">
@@ -54,25 +44,15 @@ export const Sidebar = () => {
       </nav>
 
       <div className="p-4 border-t border-border">
-        <div className="flex items-center gap-3 mb-3 px-2">
+        <div className="flex items-center gap-3 px-2">
           <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-xs font-semibold text-primary">
-            {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+            <Shield className="w-4 h-4" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate" data-testid="user-name">{user?.name || 'Utente'}</p>
-            <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+            <p className="text-sm font-medium truncate" data-testid="user-name">Amministratore</p>
+            <p className="text-xs text-muted-foreground truncate">Accesso completo</p>
           </div>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="w-full justify-start gap-2 text-muted-foreground hover:text-destructive"
-          onClick={handleLogout}
-          data-testid="logout-btn"
-        >
-          <LogOut className="w-4 h-4" />
-          Esci
-        </Button>
       </div>
     </aside>
   );

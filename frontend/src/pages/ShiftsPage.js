@@ -190,8 +190,8 @@ export default function ShiftsPage() {
         <CardContent>
           {/* Day headers */}
           <div className="grid grid-cols-7 gap-1 mb-1">
-            {DAYS_IT.map(d => (
-              <div key={d} className="text-center text-xs font-medium text-muted-foreground py-2 uppercase tracking-wider">{d}</div>
+            {DAYS_IT.map((d, i) => (
+              <div key={d} className={`text-center text-xs font-medium py-2 uppercase tracking-wider ${i === 6 ? 'text-red-400' : 'text-muted-foreground'}`}>{d}</div>
             ))}
           </div>
 
@@ -202,6 +202,7 @@ export default function ShiftsPage() {
               const holiday = isHoliday(day);
               const holidayName = getHolidayName(day);
               const today = isToday(day);
+              const isSunday = idx % 7 === 6;
 
               return (
                 <div
@@ -215,7 +216,7 @@ export default function ShiftsPage() {
                   {day && (
                     <>
                       <div className="flex items-center justify-between mb-1">
-                        <span className={`text-xs font-medium ${today ? 'text-primary' : holiday ? 'text-red-400' : 'text-foreground'}`}>{day}</span>
+                        <span className={`text-xs font-medium ${today ? 'text-primary' : (holiday || isSunday) ? 'text-red-400' : 'text-foreground'}`}>{day}</span>
                         {holiday && <span className="text-[9px] text-red-400 truncate max-w-[60px]">{holidayName}</span>}
                       </div>
                       <div className="space-y-0.5">

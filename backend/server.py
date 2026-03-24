@@ -1,5 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -10,8 +9,6 @@ from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-import jwt
-import bcrypt
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -21,33 +18,14 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-JWT_SECRET = os.environ.get('JWT_SECRET', 'turniguard-secret-key-2026')
-JWT_ALGORITHM = "HS256"
-
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
-security = HTTPBearer()
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 # ============ MODELS ============
-
-class UserRegister(BaseModel):
-    email: str
-    password: str
-    name: str
-
-class UserLogin(BaseModel):
-    email: str
-    password: str
-
-class UserResponse(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-    id: str
-    email: str
-    name: str
 
 class EmployeeCreate(BaseModel):
     nome: str
@@ -76,7 +54,7 @@ class EmployeeResponse(BaseModel):
 class HolidayCreate(BaseModel):
     nome: str
     data: str  # format: YYYY-MM-DD
-    ricorrente: bool = True  # recurring yearly
+    ricorrente: bool = True
 
 class HolidayUpdate(BaseModel):
     nome: Optional[str] = None
@@ -104,77 +82,16 @@ class ShiftResponse(BaseModel):
     data: str
     tipo: str
 
-# ============ AUTH HELPERS ============
-
-def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-
-def verify_password(password: str, hashed: str) -> bool:
-    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
-
-def create_token(user_id: str, email: str) -> str:
-    payload = {
-        "user_id": user_id,
-        "email": email,
-        "exp": datetime.now(timezone.utc).timestamp() + 86400 * 7  # 7 days
-    }
-    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
-
-async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
-    try:
-        payload = jwt.decode(credentials.credentials, JWT_SECRET, algorithms=[JWT_ALGORITHM])
-        return payload
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="Token scaduto")
-    except jwt.InvalidTokenError:
-        raise HTTPException(status_code=401, detail="Token non valido")
-
-# ============ AUTH ROUTES ============
-
-@api_router.post("/auth/register")
-async def register(user: UserRegister):
-    existing = await db.users.find_one({"email": user.email}, {"_id": 0})
-    if existing:
-        raise HTTPException(status_code=400, detail="Email già registrata")
-    
-    user_id = str(uuid.uuid4())
-    doc = {
-        "id": user_id,
-        "email": user.email,
-        "name": user.name,
-        "password": hash_password(user.password),
-        "created_at": datetime.now(timezone.utc).isoformat()
-    }
-    await db.users.insert_one(doc)
-    token = create_token(user_id, user.email)
-    return {"token": token, "user": {"id": user_id, "email": user.email, "name": user.name}}
-
-@api_router.post("/auth/login")
-async def login(user: UserLogin):
-    found = await db.users.find_one({"email": user.email}, {"_id": 0})
-    if not found or not verify_password(user.password, found["password"]):
-        raise HTTPException(status_code=401, detail="Credenziali non valide")
-    
-    token = create_token(found["id"], found["email"])
-    return {"token": token, "user": {"id": found["id"], "email": found["email"], "name": found["name"]}}
-
-@api_router.get("/auth/me")
-async def get_me(current_user=Depends(get_current_user)):
-    user = await db.users.find_one({"id": current_user["user_id"]}, {"_id": 0, "password": 0})
-    if not user:
-        raise HTTPException(status_code=404, detail="Utente non trovato")
-    return user
-
 # ============ EMPLOYEE ROUTES ============
 
 @api_router.get("/employees", response_model=List[EmployeeResponse])
-async def get_employees(current_user=Depends(get_current_user)):
+async def get_employees():
     employees = await db.employees.find({}, {"_id": 0}).sort("cognome", 1).to_list(1000)
     return employees
 
 @api_router.post("/employees", response_model=EmployeeResponse)
-async def create_employee(emp: EmployeeCreate, current_user=Depends(get_current_user)):
-    existing = await db.employees.find_one({"codice_fiscale": emp.codice_fiscale}, {"_id": 0})
+async def create_employee(emp: EmployeeCreate):
+    existing = await db.employees.find_one({"codice_fiscale": emp.codice_fiscale.upper()}, {"_id": 0})
     if existing:
         raise HTTPException(status_code=400, detail="Codice fiscale già presente")
     
@@ -192,7 +109,7 @@ async def create_employee(emp: EmployeeCreate, current_user=Depends(get_current_
     return doc
 
 @api_router.put("/employees/{employee_id}", response_model=EmployeeResponse)
-async def update_employee(employee_id: str, emp: EmployeeUpdate, current_user=Depends(get_current_user)):
+async def update_employee(employee_id: str, emp: EmployeeUpdate):
     update_data = {k: v for k, v in emp.model_dump().items() if v is not None}
     if not update_data:
         raise HTTPException(status_code=400, detail="Nessun dato da aggiornare")
@@ -208,16 +125,15 @@ async def update_employee(employee_id: str, emp: EmployeeUpdate, current_user=De
     return updated
 
 @api_router.delete("/employees/{employee_id}")
-async def delete_employee(employee_id: str, current_user=Depends(get_current_user)):
+async def delete_employee(employee_id: str):
     result = await db.employees.delete_one({"id": employee_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Dipendente non trovato")
-    # Also delete shifts for this employee
     await db.shifts.delete_many({"employee_id": employee_id})
     return {"message": "Dipendente eliminato"}
 
 @api_router.patch("/employees/{employee_id}/toggle")
-async def toggle_employee(employee_id: str, current_user=Depends(get_current_user)):
+async def toggle_employee(employee_id: str):
     emp = await db.employees.find_one({"id": employee_id}, {"_id": 0})
     if not emp:
         raise HTTPException(status_code=404, detail="Dipendente non trovato")
@@ -242,7 +158,7 @@ ITALIAN_HOLIDAYS = [
 ]
 
 @api_router.post("/holidays/seed")
-async def seed_holidays(current_user=Depends(get_current_user)):
+async def seed_holidays():
     count = await db.holidays.count_documents({})
     if count > 0:
         return {"message": "Festività già presenti", "count": count}
@@ -260,12 +176,12 @@ async def seed_holidays(current_user=Depends(get_current_user)):
     return {"message": f"Inserite {len(docs)} festività", "count": len(docs)}
 
 @api_router.get("/holidays", response_model=List[HolidayResponse])
-async def get_holidays(current_user=Depends(get_current_user)):
+async def get_holidays():
     holidays = await db.holidays.find({}, {"_id": 0}).sort("data", 1).to_list(1000)
     return holidays
 
 @api_router.post("/holidays", response_model=HolidayResponse)
-async def create_holiday(holiday: HolidayCreate, current_user=Depends(get_current_user)):
+async def create_holiday(holiday: HolidayCreate):
     doc = {
         "id": str(uuid.uuid4()),
         "nome": holiday.nome,
@@ -277,7 +193,7 @@ async def create_holiday(holiday: HolidayCreate, current_user=Depends(get_curren
     return doc
 
 @api_router.put("/holidays/{holiday_id}", response_model=HolidayResponse)
-async def update_holiday(holiday_id: str, holiday: HolidayUpdate, current_user=Depends(get_current_user)):
+async def update_holiday(holiday_id: str, holiday: HolidayUpdate):
     update_data = {k: v for k, v in holiday.model_dump().items() if v is not None}
     if not update_data:
         raise HTTPException(status_code=400, detail="Nessun dato da aggiornare")
@@ -290,7 +206,7 @@ async def update_holiday(holiday_id: str, holiday: HolidayUpdate, current_user=D
     return updated
 
 @api_router.delete("/holidays/{holiday_id}")
-async def delete_holiday(holiday_id: str, current_user=Depends(get_current_user)):
+async def delete_holiday(holiday_id: str):
     result = await db.holidays.delete_one({"id": holiday_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Festività non trovata")
@@ -309,7 +225,7 @@ async def get_shift_types():
     return SHIFT_TYPES
 
 @api_router.get("/shifts", response_model=List[ShiftResponse])
-async def get_shifts(data: Optional[str] = None, employee_id: Optional[str] = None, current_user=Depends(get_current_user)):
+async def get_shifts(data: Optional[str] = None, employee_id: Optional[str] = None):
     query = {}
     if data:
         query["data"] = data
@@ -320,7 +236,7 @@ async def get_shifts(data: Optional[str] = None, employee_id: Optional[str] = No
     return shifts
 
 @api_router.get("/shifts/month")
-async def get_shifts_by_month(year: int, month: int, current_user=Depends(get_current_user)):
+async def get_shifts_by_month(year: int, month: int):
     start = f"{year}-{month:02d}-01"
     if month == 12:
         end = f"{year + 1}-01-01"
@@ -334,18 +250,16 @@ async def get_shifts_by_month(year: int, month: int, current_user=Depends(get_cu
     return shifts
 
 @api_router.post("/shifts", response_model=ShiftResponse)
-async def create_shift(shift: ShiftCreate, current_user=Depends(get_current_user)):
+async def create_shift(shift: ShiftCreate):
     if shift.tipo not in SHIFT_TYPES:
         raise HTTPException(status_code=400, detail="Tipo turno non valido")
     
-    # Check employee exists and is active
     emp = await db.employees.find_one({"id": shift.employee_id}, {"_id": 0})
     if not emp:
         raise HTTPException(status_code=404, detail="Dipendente non trovato")
     if not emp["attivo"]:
         raise HTTPException(status_code=400, detail="Il dipendente non è attivo e non può essere assegnato a turni")
     
-    # Check if employee already has a shift on this date
     existing = await db.shifts.find_one(
         {"employee_id": shift.employee_id, "data": shift.data},
         {"_id": 0}
@@ -366,7 +280,7 @@ async def create_shift(shift: ShiftCreate, current_user=Depends(get_current_user
     return doc
 
 @api_router.delete("/shifts/{shift_id}")
-async def delete_shift(shift_id: str, current_user=Depends(get_current_user)):
+async def delete_shift(shift_id: str):
     result = await db.shifts.delete_one({"id": shift_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Turno non trovato")
@@ -375,7 +289,7 @@ async def delete_shift(shift_id: str, current_user=Depends(get_current_user)):
 # ============ DASHBOARD STATS ============
 
 @api_router.get("/dashboard/stats")
-async def get_dashboard_stats(current_user=Depends(get_current_user)):
+async def get_dashboard_stats():
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     
     total_employees = await db.employees.count_documents({})
@@ -384,7 +298,6 @@ async def get_dashboard_stats(current_user=Depends(get_current_user)):
     today_shifts = await db.shifts.count_documents({"data": today})
     total_holidays = await db.holidays.count_documents({})
     
-    # Get today's shifts details
     today_shift_list = await db.shifts.find({"data": today}, {"_id": 0}).to_list(100)
     
     return {

@@ -130,11 +130,13 @@ export default function CalendarPage() {
               locale={it}
               modifiers={{
                 holiday: holidayDates,
-                hasShift: shiftDates
+                hasShift: shiftDates,
+                sunday: { dayOfWeek: [0] }
               }}
               modifiersClassNames={{
                 holiday: 'bg-red-500/15 text-red-400 font-semibold',
-                hasShift: 'border-2 border-primary/30'
+                hasShift: 'border-2 border-primary/30',
+                sunday: 'text-red-400'
               }}
               className="w-full"
               classNames={{
