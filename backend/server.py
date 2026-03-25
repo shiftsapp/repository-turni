@@ -91,6 +91,7 @@ class ShiftResponse(BaseModel):
     tipo: str
     permesso_tipo: Optional[str] = None
     permesso_durata_minuti: Optional[int] = None
+    ore_extra_minuti: Optional[int] = None
 
 class ServiceCreate(BaseModel):
     cdc: str
@@ -628,6 +629,7 @@ class ShiftUpdate(BaseModel):
     data_fine: Optional[str] = None
     permesso_tipo: Optional[str] = None
     permesso_durata_minuti: Optional[int] = None
+    ore_extra_minuti: Optional[int] = None
 
 @api_router.put("/shifts/{shift_id}")
 async def update_shift(shift_id: str, shift: ShiftUpdate):
@@ -643,6 +645,7 @@ async def update_shift(shift_id: str, shift: ShiftUpdate):
     data_fine = shift.data_fine or data_inizio
     permesso_tipo = shift.permesso_tipo
     permesso_durata_minuti = shift.permesso_durata_minuti
+    ore_extra_minuti = shift.ore_extra_minuti
     
     # Resolve employee
     emp = await db.employees.find_one({"id": emp_id}, {"_id": 0})
@@ -695,7 +698,8 @@ async def update_shift(shift_id: str, shift: ShiftUpdate):
             "data": d,
             "tipo": tipo,
             "permesso_tipo": permesso_tipo,
-            "permesso_durata_minuti": permesso_durata_minuti
+            "permesso_durata_minuti": permesso_durata_minuti,
+            "ore_extra_minuti": ore_extra_minuti
         }
         await db.shifts.insert_one(doc)
         del doc["_id"]
@@ -766,7 +770,8 @@ async def report_monthly_hours(year: int, month: int):
         ore = st.get("ore_totali", 0)
         # Subtract permission duration if present
         permesso_min = s.get("permesso_durata_minuti") or 0
-        ore_nette = round(ore - (permesso_min / 60), 2)
+        extra_min = s.get("ore_extra_minuti") or 0
+        ore_nette = round(ore - (permesso_min / 60) + (extra_min / 60), 2)
         if eid not in emp_hours:
             emp_data = employees.get(eid, {})
             emp_hours[eid] = {
@@ -778,11 +783,13 @@ async def report_monthly_hours(year: int, month: int):
                 "turni": 0,
                 "ore_totali": 0,
                 "ore_permessi": 0,
+                "ore_extra": 0,
                 "dettaglio_turni": {}
             }
         emp_hours[eid]["turni"] += 1
         emp_hours[eid]["ore_totali"] = round(emp_hours[eid]["ore_totali"] + ore_nette, 2)
         emp_hours[eid]["ore_permessi"] = round(emp_hours[eid]["ore_permessi"] + (permesso_min / 60), 2)
+        emp_hours[eid]["ore_extra"] = round(emp_hours[eid]["ore_extra"] + (extra_min / 60), 2)
         tipo_nome = s.get("tipo", "Altro")
         emp_hours[eid]["dettaglio_turni"][tipo_nome] = emp_hours[eid]["dettaglio_turni"].get(tipo_nome, 0) + 1
     

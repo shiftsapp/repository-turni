@@ -45,6 +45,8 @@ export default function ShiftsPage() {
   const [permessoTipo, setPermessoTipo] = useState('');
   const [permessoDurata, setPermessoDurata] = useState('');
   const [permessoUnita, setPermessoUnita] = useState('ore');
+  const [oreExtra, setOreExtra] = useState('');
+  const [oreExtraUnita, setOreExtraUnita] = useState('ore');
   const todayRef = useRef(null);
 
   const year = currentDate.getFullYear();
@@ -161,6 +163,8 @@ export default function ShiftsPage() {
     setPermessoTipo('');
     setPermessoDurata('');
     setPermessoUnita('ore');
+    setOreExtra('');
+    setOreExtraUnita('ore');
     setDialogOpen(true);
   };
 
@@ -186,6 +190,18 @@ export default function ShiftsPage() {
       setPermessoDurata('');
       setPermessoUnita('ore');
     }
+    if (shift.ore_extra_minuti) {
+      if (shift.ore_extra_minuti >= 60 && shift.ore_extra_minuti % 60 === 0) {
+        setOreExtra(String(shift.ore_extra_minuti / 60));
+        setOreExtraUnita('ore');
+      } else {
+        setOreExtra(String(shift.ore_extra_minuti));
+        setOreExtraUnita('minuti');
+      }
+    } else {
+      setOreExtra('');
+      setOreExtraUnita('ore');
+    }
     setDialogOpen(true);
   };
 
@@ -200,13 +216,17 @@ export default function ShiftsPage() {
         const durataMinuti = permessoDurata
           ? (permessoUnita === 'ore' ? parseFloat(permessoDurata) * 60 : parseInt(permessoDurata))
           : null;
+        const extraMinuti = oreExtra
+          ? (oreExtraUnita === 'ore' ? parseFloat(oreExtra) * 60 : parseInt(oreExtra))
+          : null;
         await api.put(`/shifts/${editingShift.id}`, {
           employee_id: selectedEmployee,
           tipo: selectedShiftType,
           data_inizio: shiftDataInizio,
           data_fine: shiftDataFine,
           permesso_tipo: permessoTipo || null,
-          permesso_durata_minuti: permessoTipo ? Math.round(durataMinuti) : null
+          permesso_durata_minuti: permessoTipo && permessoTipo !== 'nessuno' ? Math.round(durataMinuti) : null,
+          ore_extra_minuti: extraMinuti ? Math.round(extraMinuti) : null
         });
         toast.success('Turno aggiornato');
       } else {
@@ -524,6 +544,30 @@ export default function ShiftsPage() {
                     </div>
                   </div>
                 )}
+                <div className="space-y-2">
+                  <Label>Ore Extra</Label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      type="number"
+                      min="0"
+                      step={oreExtraUnita === 'ore' ? '0.5' : '1'}
+                      value={oreExtra}
+                      onChange={(e) => setOreExtra(e.target.value)}
+                      placeholder="0"
+                      className="flex-1"
+                      data-testid="shift-ore-extra"
+                    />
+                    <Select value={oreExtraUnita} onValueChange={setOreExtraUnita}>
+                      <SelectTrigger className="w-[120px]" data-testid="shift-ore-extra-unita">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ore">Ore</SelectItem>
+                        <SelectItem value="minuti">Minuti</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
               </>
             )}
           </div>
