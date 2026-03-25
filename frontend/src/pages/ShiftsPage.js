@@ -403,6 +403,9 @@ export default function ShiftsPage() {
                                 {s.permesso_tipo && s.permesso_tipo !== 'nessuno' && (
                                   <span className="text-amber-400 opacity-90 truncate">P {s.permesso_durata_minuti >= 60 ? `${Math.round(s.permesso_durata_minuti / 60)}h` : `${s.permesso_durata_minuti}m`}</span>
                                 )}
+                                {s.ore_extra_minuti > 0 && (
+                                  <span className="text-emerald-400 opacity-90 truncate">E {s.ore_extra_minuti >= 60 ? `${Math.round(s.ore_extra_minuti / 60)}h` : `${s.ore_extra_minuti}m`}</span>
+                                )}
                               </div>
                               <div className="flex items-center gap-0.5 shrink-0 ml-0.5">
                                 {isFuture && (
